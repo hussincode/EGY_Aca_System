@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة اللاعبين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+body{background:#f4f6f9;color:#2f3640;line-height:1.6;}
+
+/* Sidebar */
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;overflow:auto;}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #2563eb;}
+.sidebar .logo-details h2{font-size:20px;margin-top:10px;}
+.sidebar a{display:flex;align-items:center;color:white;text-decoration:none;padding:12px;margin-bottom:10px;border-radius:8px;transition:0.3s;}
+.sidebar a i{margin-left:8px;font-size:18px;}
+.sidebar a.active, .sidebar a:hover{background:#2563eb;transform:translateX(-5px);}
+.sidebar hr{border:0.5px solid #334155;margin:15px 0;}
+
+/* Main content */
+.main{margin-right:270px;padding:30px;}
+header{font-size:28px;font-weight:bold;margin-bottom:20px;}
+.add-btn{padding:10px 18px;background:#44bd32;color:white;border:none;border-radius:8px;cursor:pointer;margin-bottom:20px;}
+.add-btn:hover{background:#4cd137;}
+.search{margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;}
+.search input, .search select{padding:10px;border-radius:8px;border:1px solid #ccc;transition:0.3s;}
+.search input:focus, .search select:focus{border-color:#2563eb;outline:none;box-shadow:0 0 5px rgba(37,99,235,0.3);}
+.table table{width:100%;border-collapse:collapse;background:white;border-radius:10px;overflow:hidden;box-shadow:0 6px 15px rgba(0,0,0,0.05);}
+.table th, .table td{padding:12px;text-align:center;font-size:14px;border-bottom:1px solid #f1f2f6;}
+.table th{background:#40739e;color:white;text-transform:uppercase;letter-spacing:0.5px;}
+tr:hover{background:#f1f2f6;transition:0.2s;}
+.player-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;}
+.player-link{color:#0f172a;font-weight:600;text-decoration:none;}
+.player-link:hover{color:#2563eb;text-decoration:underline;}
+.status-paid-bg{color:#16a34a;font-weight:600;background:rgba(34,197,94,0.1);padding:4px 8px;border-radius:6px;}
+.status-due-bg{color:#dc2626;font-weight:600;background:rgba(239,68,68,0.1);padding:4px 8px;border-radius:6px;}
+.progress-bar-container{background:#e9ecef;border-radius:.375rem;display:flex;height:1.25rem;font-size:.75rem;}
+.progress-bar{display:flex;align-items:center;justify-content:center;border-radius:.375rem;font-weight:600;color:white;}
+.progress-bar.low{background:#ef4444;}
+.progress-bar.medium{background:#f59e0b;}
+.progress-bar.high{background:#22c55e;}
+
+/* Modal */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);backdrop-filter:blur(2px);z-index:100;overflow-y:auto;}
+.modal-content{background:white;margin:5% auto;padding:25px;border-radius:12px;max-width:500px;max-height:90vh;position:relative;box-shadow:0 10px 25px rgba(0,0,0,0.2);}
+.close-btn{position:absolute;top:15px;left:20px;font-size:28px;font-weight:bold;color:#aaa;cursor:pointer;}
+.close-btn:hover{color:#000;}
+.form-group{margin-bottom:15px;}
+.form-group label{display:block;margin-bottom:5px;font-weight:600;}
+.form-group input, .form-group select{width:100%;padding:8px;border-radius:6px;border:1px solid #ccc;}
+.form-group input:focus, .form-group select:focus{border-color:#2563eb;outline:none;box-shadow:0 0 5px rgba(37,99,235,0.3);}
+.modal-form button{background:#40739e;color:white;padding:10px 18px;border:none;border-radius:8px;cursor:pointer;margin-right:5px;}
+.modal-form button:hover{background:#2563eb;}
+.modal-form .delete-btn{background:#e84118;}
+.modal-form .delete-btn:hover{background:#c23616;}
+
+/* Responsive */
+@media(max-width:768px){.main{margin-right:0;padding:15px;}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg" alt="Academy Logo">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+<a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+<a href="players.html" class="active"><i class="fa-solid fa-users"></i> اللاعبين</a>
+<a href="staff.html"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+<a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+<a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+<a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+<a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+<a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+<a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+<hr>
+<a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="login.html"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<div class="main">
+<header>إدارة اللاعبين</header>
+<button class="add-btn" onclick="addPlayer()">إضافة لاعب</button>
+
+<div class="search">
+<input id="searchInput" placeholder="بحث بالاسم أو الهاتف..." onkeyup="searchPlayer()">
+<select id="branchFilter" onchange="filterPlayers"><option value="">كل الفروع</option></select>
+<select id="gameFilter" onchange="filterPlayers"><option value="">كل الألعاب</option></select>
+</div>
+
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>الصورة</th><th>الاسم</th><th>العمر</th><th>رقم الهاتف</th><th>اللعبة</th><th>الفرع</th><th>الحالة المالية</th><th>نسبة الحضور</th><th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="playersTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- Modal -->
+<div id="playerModal" class="modal">
+<div class="modal-content">
+  <span class="close-btn" onclick="closeModal()">&times;</span>
+  <h2 id="modalTitle">إضافة لاعب</h2>
+  <form id="playerForm" class="modal-form">
+    <input type="hidden" id="playerId">
+    <div class="form-group"><label>الاسم</label><input id="name" required></div>
+    <div class="form-group"><label>العمر</label><input id="age" type="number"></div>
+    <div class="form-group"><label>رقم الهاتف</label><input id="phone" type="tel"></div>
+    <div class="form-group"><label>اللعبة</label><select id="game"></select></div>
+    <div class="form-group"><label>رابط الصورة</label><input id="photoUrl" placeholder="https://..."></div>
+    <div class="form-group"><label>الفرع</label><select id="branch"></select></div>
+    <div class="form-group"><label>مواعيد التدريب</label><input id="schedule" placeholder="مثال: الإثنين/الأربعاء 5-7 مساء"></div>
+    <div class="form-group"><label>الحالة المالية</label>
+      <select id="status">
+        <option value="paid">مسدد</option>
+        <option value="due">مديون</option>
+      </select>
+    </div>
+    <button type="submit">حفظ</button>
+    <button type="button" class="delete-btn" onclick="deletePlayer()">حذف اللاعب</button>
+  </form>
+</div>
+</div>
+
+<script>
+// بيانات اللاعبين
+let allPlayers = [];
+let allBranches = JSON.parse(localStorage.getItem("branches")) || [];
+let allGames = JSON.parse(localStorage.getItem("games")) || [];
+let visiblePlayers = [];
+let editPlayerId = null;
+let apiBase = 'http://localhost:5000/api'; // Adjust if different
+
+
+// تحديث القوائم المنسدلة في المودال
+function fillModalSelects() {
+    const branchSelect = document.getElementById("branch");
+    const gameSelect = document.getElementById("game");
+    branchSelect.innerHTML = '<option value="">-- اختر فرع --</option>' + allBranches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+    gameSelect.innerHTML = '<option value="">-- اختر لعبة --</option>' + allGames.map(g => `<option value="${g.name}">${g.name}</option>`).join('');
+}
+
+// الفلاتر
+function updateFilters(){
+  const branches = allBranches.map(b => b.name);
+  const games = allGames.map(g => g.name);
+  document.getElementById("branchFilter").innerHTML = '<option value="">كل الفروع</option>'+branches.map(b=>`<option value="${b}">${b}</option>`).join('');
+  document.getElementById("gameFilter").innerHTML = '<option value="">كل الألعاب</option>'+games.map(g=>`<option value="${g}">${g}</option>`).join('');
+}
+
+// عرض اللاعبين
+async function fetchPlayerStats(playerId) {
+  try {
+    const token = localStorage.getItem('token') || localStorage.loggedInUser?.token;
+    const response = await fetch(`${apiBase}/players/${playerId}/attendance-stats`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    if (response.ok) {
+      return await response.json();
+    }
+  } catch (err) {
+    console.warn('Stats API failed, using fallback:', err);
+  }
+  return { percent: 0, present: 0, expected: 30 };
+}
+
+async function loadPlayers() {
+  try {
+    const token = localStorage.getItem('token') || localStorage.loggedInUser?.token;
+    const response = await fetch(`${apiBase}/players`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    if (response.ok) {
+      const data = await response.json();
+      // Fetch stats for each in parallel
+      const playersWithStats = await Promise.all(
+        data.map(async (p) => {
+          const stats = await fetchPlayerStats(p.id);
+          return { ...p, stats };
+        })
+      );
+      allPlayers = playersWithStats;
+      visiblePlayers = [...allPlayers];
+      updateFilters();
+      filterPlayers(); // Trigger render
+      return;
+    }
+  } catch (err) {
+    console.warn('API failed, loading localStorage fallback');
+  }
+  // Fallback
+  allPlayers = JSON.parse(localStorage.getItem("players")) || [];
+  visiblePlayers = [...allPlayers];
+  updateFilters();
+  filterPlayers();
+}
+
+function renderPlayers(players){
+  const table = document.getElementById("playersTable");
+  table.innerHTML = '';
+  players.forEach(p=>{
+    const rate = p.stats?.percent || 0;
+    const rateClass = rate >= 80 ? 'high' : rate >= 50 ? 'medium' : 'low';
+    table.innerHTML += `<tr>
+      <td><img src="${p.photo||'logo.jpg'}" class="player-avatar"></td>
+      <td><a href="profile.html?id=${p.id}" class="player-link">${p.name}</a></td>
+      <td>${p.age||'-'}</td>
+      <td>${p.phone||'-'}</td>
+      <td>${p.game||'-'}</td>
+      <td>${p.branch||'-'}</td>
+      <td><span class="${p.status==='paid'?'status-paid-bg':'status-due-bg'}">${p.status==='paid'?'مسدد':'مديون'}</span></td>
+      <td><div class="progress-bar-container"><div class="progress-bar ${rateClass}" style="width:${rate}%">${rate}%</div></div></td>
+      <td>
+        <button onclick="editPlayer('${p.id}')">تعديل</button>
+      </td>
+    </tr>`;
+  });
+}
+
+
+// إضافة لاعب
+function addPlayer(){
+  editPlayerId = null;
+  document.getElementById("playerForm").reset();
+  fillModalSelects();
+  document.getElementById("playerModal").style.display='block';
+  document.getElementById("modalTitle").innerText='إضافة لاعب';
+}
+
+// تعديل لاعب
+function editPlayer(id){
+  editPlayerId = id;
+  const p = allPlayers.find(pl=>pl.id===id);
+  if(!p) return;
+  fillModalSelects();
+  document.getElementById("playerId").value=p.id;
+  document.getElementById("name").value=p.name;
+  document.getElementById("age").value=p.age;
+  document.getElementById("phone").value=p.phone;
+  document.getElementById("game").value=p.game;
+  document.getElementById("photoUrl").value=p.photo;
+  document.getElementById("branch").value=p.branch;
+  document.getElementById("schedule").value=p.schedule;
+  document.getElementById("status").value=p.status;
+  document.getElementById("playerModal").style.display='block';
+  document.getElementById("modalTitle").innerText='تعديل بيانات اللاعب';
+}
+
+// حفظ اللاعب
+document.getElementById("playerForm").onsubmit=function(e){
+  e.preventDefault();
+  const playerData = {
+    id: editPlayerId || Date.now().toString(),
+    name: document.getElementById("name").value,
+    age: document.getElementById("age").value,
+    phone: document.getElementById("phone").value,
+    game: document.getElementById("game").value,
+    photo: document.getElementById("photoUrl").value,
+    branch: document.getElementById("branch").value,
+    schedule: document.getElementById("schedule").value,
+    status: document.getElementById("status").value
+  };
+  if(editPlayerId){
+    const index = allPlayers.findIndex(p=>p.id===editPlayerId);
+    allPlayers[index] = playerData;
+  }else{
+    allPlayers.push(playerData);
+  }
+  localStorage.setItem("players",JSON.stringify(allPlayers));
+  visiblePlayers = [...allPlayers];
+  renderPlayers(visiblePlayers);
+  updateFilters();
+  closeModal();
+}
+
+// حذف اللاعب
+function deletePlayer(){
+  if(!editPlayerId) return alert("اختر لاعب أولاً للحذف");
+  if(confirm("هل تريد حذف هذا اللاعب؟")){
+    allPlayers = allPlayers.filter(p=>p.id!==editPlayerId);
+    localStorage.setItem("players",JSON.stringify(allPlayers));
+    visiblePlayers = [...allPlayers];
+    renderPlayers(visiblePlayers);
+    updateFilters();
+    closeModal();
+  }
+}
+
+// البحث والفلترة
+function searchPlayer(){ filterPlayers(); }
+function filterPlayers(){
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const branch = document.getElementById("branchFilter").value;
+  const game = document.getElementById("gameFilter").value;
+  const filtered = visiblePlayers.filter(p=>{
+    const matchesSearch = p.name.toLowerCase().includes(search) || (p.phone||'').includes(search);
+    const matchesBranch = branch? p.branch===branch:true;
+    const matchesGame = game? p.game===game:true;
+    return matchesSearch && matchesBranch && matchesGame;
+  });
+  renderPlayers(filtered);
+}
+
+// إغلاق المودال
+function closeModal(){document.getElementById("playerModal").style.display='none';}
+
+// Initialize
+loadPlayers();
+
+</script>
+
+</body>
+</html>

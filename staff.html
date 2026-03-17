@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المدربين والموظفين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+/* ===== عام ===== */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f7f9fc;color:#2f3640;line-height:1.6;}
+a{text-decoration:none;}
+button{outline:none;}
+
+/* ===== السايدبار ===== */
+.sidebar{
+  width:250px; height:100vh; background:#0f172a; color:white; position:fixed; right:0; top:0; padding:20px;
+  display:flex; flex-direction:column; box-shadow:-5px 0 20px rgba(0,0,0,0.1);
+}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb; object-fit: cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;}
+.sidebar a{
+  display:flex; justify-content:flex-start; align-items:center;
+  color:#cbd5e1; padding:12px 15px; margin-bottom:10px; border-radius:10px; transition:all 0.3s; font-weight:600;
+}
+.sidebar a.active, .sidebar a:hover{background:#2563eb; color:white; transform:translateX(-5px);}
+.sidebar i{margin-left:10px; font-size:18px; width:20px; text-align:center;}
+
+/* ===== المحتوى الرئيسي ===== */
+.main{margin-right:250px; padding:30px;}
+.header h2{font-size:28px;color:#0f172a;font-weight:700;margin-bottom:25px;}
+
+/* ===== الكروت ===== */
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:25px; margin-bottom:30px;}
+.card{
+  background:white; padding:20px; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,.08);
+  transition:all 0.3s; display:flex; flex-direction:column; cursor:pointer;
+}
+.card:hover{transform:translateY(-5px); box-shadow:0 10px 25px rgba(0,0,0,.12);}
+.card h3{font-weight:600; font-size:16px; color:#64748b; margin-bottom:10px;}
+.card p{font-size:20px; font-weight:700; color:#0f172a;}
+.card.hour{border-left:5px solid #2563eb;}
+.card.fixed{border-left:5px solid #16a34a;}
+.card.percent{border-left:5px solid #f59e0b;}
+
+/* ===== الفورم ===== */
+form input, form select{
+  padding:12px; border-radius:8px; border:1px solid #cbd5e1; width:100%;
+}
+form button{
+  padding:12px 20px; border:none; border-radius:8px; font-weight:600; margin-top:10px; cursor:pointer; transition:all 0.3s;
+}
+form .btn-primary{background:#2563eb;color:white;}
+form .btn-primary:hover{background:#1d4ed8;}
+form .btn-cancel{background:#6c757d;color:white;}
+form .btn-cancel:hover{background:#4b5563;}
+
+/* ===== الجداول ===== */
+.table-container{
+  background:white; padding:20px; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,.08); margin-bottom:25px; overflow-x:auto;
+}
+.table-container table{width:100%; border-collapse:collapse;}
+.table-container th, .table-container td{
+  padding:12px 15px; text-align:right; border-bottom:1px solid #f1f5f9;
+}
+.table-container th{background:#f1f5f9; font-weight:600; color:#64748b;}
+.btn-edit{background:#8b5cf6;color:white; padding:6px 10px; border-radius:6px; cursor:pointer;}
+.btn-edit:hover{background:#7c3aed;}
+.btn-delete{background:#ef4444;color:white; padding:6px 10px; border-radius:6px; cursor:pointer;}
+.btn-delete:hover{background:#dc2626;}
+input[type=number]{width:80px;}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar-container">
+  <div class="logo-details">
+    <img src="logo.jpg" alt="Academy Logo">
+    <h2>ايجى اسبورتنج كلوب</h2>
+  </div>
+  <a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+  <a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+  <a href="staff.html" class="active"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+  <a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+  <a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+  <a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+  <a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+  <a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+  <a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+  <hr>
+  <a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+  <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<div class="main">
+  <div class="header"><h2>إدارة المدربين والموظفين</h2></div>
+
+  <!-- Cards Summary -->
+  <div class="cards">
+    <div class="card hour" onclick="scrollToTable('hourTable')">
+      <h3>المدربين بالساعة</h3>
+      <p id="hourTotal">0 ج</p>
+    </div>
+    <div class="card fixed" onclick="scrollToTable('fixedTable')">
+      <h3>الموظفين برواتب ثابتة</h3>
+      <p id="fixedTotal">0 ج</p>
+    </div>
+    <div class="card percent" onclick="scrollToTable('percentTable')">
+      <h3>العاملين بالنسبة</h3>
+      <p id="percentTotal">0 ج</p>
+    </div>
+  </div>
+
+  <!-- Add Staff -->
+  <div class="card">
+    <h3>إضافة موظف أو مدرب</h3>
+    <form id="staffForm">
+      <div style="display:grid;grid-template-columns: repeat(auto-fit,minmax(200px,1fr));gap:15px;">
+        <input type="text" id="name" placeholder="الاسم الكامل" required>
+        <input type="text" id="role" placeholder="الوظيفة" required>
+        <select id="payType">
+          <option value="hour">بالساعة</option>
+          <option value="fixed">راتب ثابت</option>
+          <option value="percent">نسبة</option>
+        </select>
+        <input type="number" id="rate" placeholder="القيمة">
+      </div>
+      <button type="submit" class="btn-primary">إضافة</button>
+      <button type="button" class="btn-cancel" id="cancelBtn" style="display:none;">إلغاء</button>
+    </form>
+  </div>
+
+  <!-- Tables -->
+  <div class="table-container">
+    <h3>المدربين بالساعة</h3>
+    <table id="hourTable"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>قيمة الساعة</th><th>الساعات</th><th>الإجمالي</th><th>تعديل</th><th>حذف</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="table-container">
+    <h3>الموظفين برواتب ثابتة</h3>
+    <table id="fixedTable"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>الراتب</th><th>تعديل</th><th>حذف</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="table-container">
+    <h3>العاملين بالنسبة</h3>
+    <table id="percentTable"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>النسبة %</th><th>الإيراد</th><th>المستحق</th><th>تعديل</th><th>حذف</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+
+<script>
+const STAFF_KEY="academy_staff";
+let staff=[]; let editingId=-1;
+
+window.onload=function(){loadStaff();}
+function saveStaff(){localStorage.setItem(STAFF_KEY,JSON.stringify(staff));}
+function loadStaff(){staff=JSON.parse(localStorage.getItem(STAFF_KEY))||[]; render(); syncStaffPayments(false);}
+function render(){
+  const hourBody=document.querySelector("#hourTable tbody");
+  const fixedBody=document.querySelector("#fixedTable tbody");
+  const percentBody=document.querySelector("#percentTable tbody");
+  hourBody.innerHTML=fixedBody.innerHTML=percentBody.innerHTML="";
+  let hourTotal=0,fixedTotal=0,percentTotal=0;
+  staff.forEach((s,i)=>{
+    let total=0;
+    if(s.payType==="hour"){total=s.rate*(s.hours||0); hourTotal+=total;
+      hourBody.innerHTML+=`<tr><td>${s.name}</td><td>${s.role}</td><td>${s.rate}</td>
+      <td><input type="number" value="${s.hours||0}" oninput="updateHours(${i},this.value)"></td>
+      <td>${total.toLocaleString()} ج</td>
+      <td><button class="btn-edit" onclick="startEdit(${i})">تعديل</button></td>
+      <td><button class="btn-delete" onclick="deleteStaff(${i})">حذف</button></td></tr>`;}
+    else if(s.payType==="fixed"){ fixedTotal+=s.rate;
+      fixedBody.innerHTML+=`<tr><td>${s.name}</td><td>${s.role}</td><td>${s.rate}</td>
+      <td><button class="btn-edit" onclick="startEdit(${i})">تعديل</button></td>
+      <td><button class="btn-delete" onclick="deleteStaff(${i})">حذف</button></td></tr>`;}
+    else if(s.payType==="percent"){ total=(s.rate/100)*(s.revenue||0); percentTotal+=total;
+      percentBody.innerHTML+=`<tr><td>${s.name}</td><td>${s.role}</td><td>${s.rate}%</td>
+      <td><input type="number" value="${s.revenue||0}" oninput="updateRevenue(${i},this.value)"></td>
+      <td>${total.toLocaleString()} ج</td>
+      <td><button class="btn-edit" onclick="startEdit(${i})">تعديل</button></td>
+      <td><button class="btn-delete" onclick="deleteStaff(${i})">حذف</button></td></tr>`;}
+  });
+  document.getElementById("hourTotal").innerText=hourTotal.toLocaleString()+" ج";
+  document.getElementById("fixedTotal").innerText=fixedTotal.toLocaleString()+" ج";
+  document.getElementById("percentTotal").innerText=percentTotal.toLocaleString()+" ج";
+}
+document.getElementById('staffForm').onsubmit=function(e){ e.preventDefault();
+let s={name:document.getElementById("name").value,role:document.getElementById("role").value,
+payType:document.getElementById("payType").value,rate:Number(document.getElementById("rate").value),hours:0,revenue:0};
+if(editingId>=0){staff[editingId]={...staff[editingId],...s}; editingId=-1; document.getElementById('cancelBtn').style.display='none';}
+else staff.push(s); saveStaff(); render(); this.reset();
+}
+document.getElementById('cancelBtn').addEventListener('click',()=>{
+editingId=-1; document.getElementById('staffForm').reset(); document.getElementById('cancelBtn').style.display='none';
+});
+function startEdit(i){editingId=i; const s=staff[i]; document.getElementById('name').value=s.name; document.getElementById('role').value=s.role; document.getElementById('payType').value=s.payType; document.getElementById('rate').value=s.rate; document.getElementById('cancelBtn').style.display='inline-block';}
+function updateHours(i,v){ staff[i].hours=Number(v); saveStaff(); render(); syncStaffPayments(); }
+function updateRevenue(i,v){ staff[i].revenue=Number(v); saveStaff(); render(); syncStaffPayments(); }
+function deleteStaff(i){ if(!confirm('هل تريد حذف هذا الموظف؟')) return; staff.splice(i,1); saveStaff(); render(); syncStaffPayments(); }
+function scrollToTable(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+</script>
+<script src="auth.js"></script>
+<script src="shared_finance.js"></script>
+<script>
+// Add sync to finances button after cards
+const cardsContainer = document.querySelector('.cards');
+const syncBtn = document.createElement('button');
+syncBtn.textContent = 'مزامنة الرواتب مع الحسابات المالية';
+syncBtn.className = 'btn-primary';
+syncBtn.style.cssText = 'margin:20px auto 0; display:block; padding:12px 30px; font-size:16px;';
+syncBtn.onclick = () => syncStaffPayments(true);
+cardsContainer.parentNode.insertBefore(syncBtn, cardsContainer.nextSibling);
+
+function syncStaffPayments(showAlert = false) {
+  const today = new Date();
+  const monthKey = today.toISOString().slice(0,7); // YYYY-MM
+  const monthStart = `${monthKey}-01`;
+
+  if (!(window.sharedFinance && typeof window.sharedFinance.setFinances === 'function')) {
+    if (showAlert) alert('لم يتم العثور على نظام المزامنة (sharedFinance) على هذه الصفحة.');
+    return;
+  }
+
+  const currentFinances = window.sharedFinance.getFinances();
+  // Keep everything except this month's staff salaries (avoid duplicates per month)
+  const filtered = currentFinances.filter(f => {
+    if (f.type !== 'expense') return true;
+    const desc = String(f.description || '');
+    if (!desc.startsWith('راتب ')) return true;
+    // Keep only if not in this month
+    return !desc.includes(`(${monthKey})`);
+  });
+
+  let totalSynced = 0;
+  staff.forEach(s => {
+    const payType = s.payType;
+    let amount = 0;
+
+    if (payType === 'hour') {
+      amount = (s.rate || 0) * (s.hours || 0);
+    } else if (payType === 'fixed') {
+      amount = s.rate || 0;
+    } else if (payType === 'percent') {
+      amount = ((s.rate || 0) / 100) * (s.revenue || 0);
+    }
+
+    if (amount > 0) {
+      filtered.push({
+        type: 'expense',
+        category: 'رواتب',
+        relatedTo: s.name,
+        amount,
+        date: monthStart,
+        description: `راتب ${s.name} (${monthKey})`
+      });
+      totalSynced += amount;
+    }
+  });
+
+  window.sharedFinance.setFinances(filtered);
+
+  if (showAlert) {
+    if (totalSynced > 0) {
+      alert(`تمت المزامنة! إجمالي الرواتب: ${totalSynced.toLocaleString()} ج\nسيظهر في صفحة الحسابات المالية`);
+    } else {
+      alert('لا توجد رواتب للمزامنة');
+    }
+  }
+}
+
+// Auto-sync on staff changes (optional enhancement)
+const originalRender = render;
+render = function() {
+  originalRender();
+  // Optionally auto-sync here, but button for user control
+};
+</script>
+</body>
+
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل الحضور</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f0f4f8;}
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb; object-fit: cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;}
+.sidebar a{display:flex;align-items:center;color:white;text-decoration:none;padding:12px;margin-bottom:10px;border-radius:8px;transition:0.3s;}
+.sidebar a i{margin-left:8px;font-size:18px;}
+.sidebar a.active, .sidebar a:hover{background:#2563eb;color:white;transform:translateX(-5px);}
+.sidebar hr{border:0.5px solid #334155;margin:15px 0;}
+.main{margin-right:270px;padding:30px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:15px;}
+.search-container{display:flex;gap:10px;align-items:center;}
+.search-container input{width:300px;padding:12px;border-radius:10px;border:1px solid #ccc;box-shadow:0 2px 5px rgba(0,0,0,0.1);transition:0.3s;}
+.search-container input:focus{border-color:#2563eb;outline:none;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+.scan-btn{background:#0ea5e9;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;}
+.scan-btn:hover{background:#0284c7;}
+#qr-reader{width:100%;max-width:500px;margin:20px auto;border:1px solid #ccc;border-radius:10px;display:none;}
+#qr-reader-results{margin-top:10px;font-weight:bold;font-size:16px;color:#0f172a;}
+.table{background:white;padding:20px;border-radius:15px;box-shadow:0 10px 20px rgba(0,0,0,0.08);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:14px;text-align:right;border-bottom:1px solid #eee;transition:0.3s;vertical-align:middle;}
+th{background:#f8fafc;font-weight:600;}
+tr:hover{background:#e2e8f0;}
+.attend{border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;margin-right:5px;}
+.attend.active{background:#22c55e;color:white;}
+.attend.active:hover{background:#16a34a;}
+.attend.disabled{background:#9ca3af;color:white;cursor:not-allowed;}
+.notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: #4CAF50; color: white; padding: 15px 25px; border-radius: 8px; z-index: 1001; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-size:16px;}
+.notification.error { background-color: #f44336; }
+@media (max-width:768px){
+  .main{margin-right:0;padding:20px;}
+  .search-container input{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg" alt="Academy Logo">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+<a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+<a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+<a href="staff.html"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+<a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+<a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+<a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+<a href="attendance.html" class="active"><i class="fa-solid fa-check"></i> الحضور</a>
+<a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+<a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+<hr>
+<a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+<div class="header">
+<h2>تسجيل الحضور</h2>
+<div class="search-container">
+    <input id="searchInput" placeholder="بحث بالاسم, الهاتف..." onkeyup="searchAttendance()">
+    <button class="scan-btn" onclick="startQrScan()"><i class="fa-solid fa-qrcode"></i> مسح QR</button>
+</div>
+</div>
+
+<div id="qr-reader"></div>
+<div id="qr-reader-results"></div>
+
+<div id="expirySummary" style="margin-bottom:15px;font-weight:600;color:#334155;"></div>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:15px;">
+  <label style="font-weight:600;">
+    التاريخ:
+    <input id="attendanceDate" type="date" style="padding:8px 10px;border-radius:8px;border:1px solid #ccc;" onchange="renderAttendance()" />
+  </label>
+  <label style="font-weight:600;">
+    فلتر:
+    <select id="attendanceStatusFilter" style="padding:8px 10px;border-radius:8px;border:1px solid #ccc;" onchange="renderAttendance()">
+      <option value="all">الكل</option>
+      <option value="present">حاضر</option>
+      <option value="absent">غائب</option>
+      <option value="unmarked">غير مسجل</option>
+    </select>
+  </label>
+  <div id="attendanceStats" style="font-weight:600;color:#334155;"></div>
+</div>
+
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>اللاعب</th><th>اللعبة</th><th>الحصص المتبقية</th><th>صلاحية الاشتراك</th><th>تسجيل حضور</th></tr>
+</thead>
+<tbody id="attendanceTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players")) || [];
+let subscriptions = JSON.parse(localStorage.getItem("subscriptions")) || [];
+let attendanceRecords = JSON.parse(localStorage.getItem("attendanceRecords")) || [];
+let trainingSchedules = JSON.parse(localStorage.getItem("trainingSchedules")) || [];
+
+function saveSubscriptions(){localStorage.setItem("subscriptions",JSON.stringify(subscriptions));}
+function saveAttendance(){localStorage.setItem("attendanceRecords",JSON.stringify(attendanceRecords));}
+function saveSchedules(){localStorage.setItem("trainingSchedules",JSON.stringify(trainingSchedules));}
+
+function getTodayKey() {
+  const d = new Date();
+  return d.toISOString().slice(0,10); // YYYY-MM-DD
+}
+
+function getSelectedDateKey() {
+  const input = document.getElementById('attendanceDate');
+  return (input && input.value) ? input.value : getTodayKey();
+}
+
+function initAttendanceDate() {
+  const input = document.getElementById('attendanceDate');
+  if (input) input.value = getTodayKey();
+}
+
+function getAttendanceRecord(subId, dateKey) {
+  return attendanceRecords.find(r => r.subId === subId && r.date === dateKey);
+}
+
+function setAttendanceRecord(subId, dateKey, status) {
+  const existing = getAttendanceRecord(subId, dateKey);
+  if (existing) {
+    existing.status = status;
+  } else {
+    attendanceRecords.push({ subId, date: dateKey, status });
+  }
+  saveAttendance();
+}
+
+function processTrainingSchedules() {
+  const now = new Date();
+  trainingSchedules.forEach(schedule => {
+    if (schedule.processed) return;
+    const scheduleTime = new Date(schedule.dateTime);
+    if (isNaN(scheduleTime)) return;
+    if (now >= scheduleTime) {
+      // mark absent for all subscriptions without a record on this date
+      const dateKey = scheduleTime.toISOString().slice(0,10);
+      subscriptions.forEach(sub => {
+        const rec = getAttendanceRecord(sub.id, dateKey);
+        if (!rec) {
+          setAttendanceRecord(sub.id, dateKey, 'absent');
+          if (sub.sessions > 0) sub.sessions -= 1;
+        }
+      });
+      schedule.processed = true;
+      saveSubscriptions();
+      saveSchedules();
+    }
+  });
+}
+
+function renderAttendance(searchQuery = '') {
+  processTrainingSchedules();
+  const table = document.getElementById("attendanceTable");
+  const expirySummary = document.getElementById("expirySummary");
+  table.innerHTML = "";
+
+  const selectedDateKey = getSelectedDateKey();
+  const selectedDate = new Date(selectedDateKey);
+
+  const soonLimit = new Date(selectedDate);
+  soonLimit.setDate(selectedDate.getDate() + 30); // اشتراكات تنتهي خلال 30 يوم
+
+  // احسب الاشتراكات المنتهية (بتاريخ أو بنفاد الحصص)
+  const subsWithMeta = subscriptions.map(s => {
+    const date = new Date(s.endDate);
+    const endDateObj = isNaN(date) ? new Date(0) : date;
+    const isExpiredByDate = endDateObj < selectedDate;
+    const isExpiredBySessions = (s.sessions || 0) <= 0;
+    const isExpired = isExpiredByDate || isExpiredBySessions;
+    const isSoon = !isExpired && endDateObj <= soonLimit;
+    return { ...s, endDateObj, isExpired, isSoon };
+  });
+
+  const expired = subsWithMeta.filter(s => s.isExpired);
+  const expiringSoon = subsWithMeta.filter(s => s.isSoon);
+
+  // عرض ملخص سريع
+  expirySummary.innerHTML = `اشتراكات منتهية: <span style="color:#b91c1c;font-weight:700;">${expired.length}</span> — اشتراكات تنتهي خلال 30 يوم: <span style="color:#f59e0b;font-weight:700;">${expiringSoon.length}</span>`;
+
+  // عرض كل الاشتراكات (مرتبة بتاريخ الانتهاء)
+  let subsToShow = subsWithMeta.slice().sort((a,b) => a.endDateObj - b.endDateObj);
+
+  if (searchQuery) {
+    searchQuery = searchQuery.toLowerCase();
+    subsToShow = subsToShow.filter(sub => {
+      const player = players.find(p => p.name === sub.player);
+      return sub.player.toLowerCase().includes(searchQuery) || (player && player.phone && player.phone.includes(searchQuery));
+    });
+  }
+
+  const statusFilter = document.getElementById('attendanceStatusFilter')?.value || 'all';
+
+  // حساب نسبة الحضور لليوم المحدد
+  const stats = { present: 0, absent: 0, unmarked: 0 };
+  subsToShow.filter(sub => !sub.isExpired && (sub.sessions || 0) > 0).forEach(sub => {
+    const rec = getAttendanceRecord(sub.id, selectedDateKey);
+    if (rec?.status === 'present') stats.present++;
+    else if (rec?.status === 'absent') stats.absent++;
+    else stats.unmarked++;
+  });
+  const totalActive = stats.present + stats.absent + stats.unmarked;
+  const percent = totalActive ? Math.round((stats.present / totalActive) * 100) : 0;
+  const statsEl = document.getElementById('attendanceStats');
+  if (statsEl) {
+    statsEl.textContent = `٪ الحضور: ${percent}% (حاضر: ${stats.present}, غائب: ${stats.absent}, غير مسجل: ${stats.unmarked})`;
+  }
+
+  // فلتر الحضور
+  if (statusFilter !== 'all') {
+    subsToShow = subsToShow.filter(sub => {
+      const rec = getAttendanceRecord(sub.id, selectedDateKey);
+      const status = rec?.status || 'unmarked';
+      return status === statusFilter;
+    });
+  }
+
+  subsToShow.forEach(sub => {
+    const daysLeft = Math.ceil((sub.endDateObj - selectedDate) / (1000 * 60 * 60 * 24));
+    const statusText = sub.isExpired ? 'انتهى' : `باقي ${daysLeft} يوم`;
+    const statusBg = sub.isExpired ? '#fdecea' : sub.isSoon ? '#fef3c7' : '#d1fae5';
+    const statusColor = sub.isExpired ? '#b91c1c' : sub.isSoon ? '#b45309' : '#166534';
+
+    const rec = getAttendanceRecord(sub.id, selectedDateKey);
+    const present = rec && rec.status === 'present';
+    const absent = rec && rec.status === 'absent';
+
+    const attendClass = present ? 'active' : (sub.sessions > 0 ? '' : 'disabled');
+    const absentClass = absent ? 'active' : '';
+    const sessionsColor = sub.sessions <= 2 ? 'red' : sub.sessions <=5 ? 'orange' : 'green';
+
+    table.innerHTML += `<tr style="background:${sub.isExpired?'rgba(249, 115, 22, 0.08)':sub.isSoon?'rgba(245, 158, 11, 0.08)':''};">
+      <td>${sub.player}</td>
+      <td>${sub.game}</td>
+      <td style="color:${sessionsColor}; font-weight:600;">${sub.sessions}</td>
+      <td>${sub.endDate} <span style="font-weight:600;color:${statusColor};">(${statusText})</span></td>
+      <td>
+        <button class="attend ${attendClass}" onclick="markAttendance('${sub.id}')" ${sub.sessions<=0?'disabled':''}>حضور</button>
+        <button class="attend ${absentClass}" onclick="markAbsent('${sub.id}')" ${sub.sessions<=0?'disabled':''}>غياب</button>
+      </td>
+    </tr>`;
+  });
+}
+
+function markAttendance(subId){
+  const sub = subscriptions.find(s=>s.id === subId);
+  if (!sub) {
+    showNotification("الاشتراك غير موجود", true);
+    return;
+  }
+  const dateKey = getSelectedDateKey();
+  const selectedDate = new Date(dateKey);
+  if (new Date(sub.endDate) < selectedDate) {
+    showNotification("انتهت صلاحية الاشتراك", true);
+    return;
+  }
+  if (sub.sessions <= 0) {
+    showNotification("لا توجد حصص متبقية لهذا اللاعب", true);
+    return;
+  }
+  sub.sessions--;
+  saveSubscriptions();
+  setAttendanceRecord(subId, dateKey, 'present');
+  showNotification(`تم تسجيل حضور ${sub.player} (${dateKey}). الحصص المتبقية: ${sub.sessions}`);
+  renderAttendance(document.getElementById('searchInput').value || '');
+}
+
+function markAbsent(subId){
+  const sub = subscriptions.find(s=>s.id === subId);
+  if (!sub) {
+    showNotification("الاشتراك غير موجود", true);
+    return;
+  }
+  const dateKey = getSelectedDateKey();
+  const selectedDate = new Date(dateKey);
+  if (new Date(sub.endDate) < selectedDate) {
+    showNotification("انتهت صلاحية الاشتراك", true);
+    return;
+  }
+  if (sub.sessions <= 0) {
+    showNotification("لا توجد حصص متبقية لهذا اللاعب", true);
+    return;
+  }
+  sub.sessions--;
+  saveSubscriptions();
+  setAttendanceRecord(subId, dateKey, 'absent');
+  showNotification(`تم تسجيل غياب ${sub.player} (${dateKey}). الحصص المتبقية: ${sub.sessions}`);
+  renderAttendance(document.getElementById('searchInput').value || '');
+}
+
+function searchAttendance(){
+  let input = document.getElementById("searchInput").value.toLowerCase();
+  renderAttendance(input);
+}
+
+function showNotification(message, isError = false) {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    notification.className = 'notification'; // reset classes
+    if (isError) notification.classList.add('error');
+    notification.style.display = 'block';
+    setTimeout(() => { notification.style.display = 'none'; }, 3000);
+}
+
+// QR Scanner
+let html5QrCode;
+function startQrScan() {
+    const qrReaderDiv = document.getElementById('qr-reader');
+    qrReaderDiv.style.display = 'block';
+    
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+
+    html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText, decodedResult) => {
+            html5QrCode.stop();
+            qrReaderDiv.style.display = 'none';
+// Parse QR code (playerCode or subId)
+const qrCode = decodedText.trim();
+const sub = subscriptions.find(s => s.id === qrCode || s.playerCode === qrCode);
+if (sub) {
+  markAttendance(sub.id);
+} else {
+  showNotification("QR Code غير صحيح أو لاعب غير موجود", true);
+}
+        },
+        (errorMessage) => {}
+    ).catch((err) => { showNotification("لا يمكن الوصول للكاميرا", true); });
+}
+
+initAttendanceDate();
+renderAttendance(document.getElementById('searchInput').value || '');
+setInterval(() => renderAttendance(document.getElementById('searchInput').value || ''), 60 * 1000);
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'subscriptions' || e.key === 'players') {
+    subscriptions = JSON.parse(localStorage.getItem("subscriptions")) || [];
+    players = JSON.parse(localStorage.getItem("players")) || [];
+    renderAttendance(document.getElementById('searchInput').value || '');
+  }
+});
+</script>
+<script src="auth.js"></script>
+
+</body>
+</html>

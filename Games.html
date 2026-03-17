@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>إدارة الألعاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+.main{margin-right:270px;padding:30px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.add-btn{background:#2563eb;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;box-shadow:0 3px 6px rgba(0,0,0,0.2);}
+.add-btn:hover{background:#1d4ed8;transform:translateY(-2px);}
+.search{margin-bottom:25px;}
+.search input{width:320px;padding:12px;border-radius:10px;border:1px solid #ccc;box-shadow:0 2px 5px rgba(0,0,0,0.1);transition:0.3s;}
+.search input:focus{border-color:#2563eb;outline:none;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+.table{background:white;padding:20px;border-radius:15px;box-shadow:0 10px 20px rgba(0,0,0,0.08);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:14px;text-align:right;border-bottom:1px solid #eee;transition:0.3s;vertical-align:middle;}
+th{background:#f8fafc;font-weight:600;}
+tr:hover{background:#f1f5f9;}
+.edit,.delete{border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;margin-left:5px;}
+.edit{background:#22c55e;color:white;}
+.edit:hover{background:#16a34a;}
+.delete{background:#ef4444;color:white;}
+.delete:hover{background:#dc2626;}
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #64748b;
+}
+.empty-state i { font-size: 48px; opacity: 0.5; margin-bottom: 15px; }
+</style>
+</head>
+<body>
+
+<!-- Dynamic Sidebar -->
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg" alt="Academy Logo">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+<a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+<a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+<a href="staff.html"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+<a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+<a href="games.html" class="active"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+<a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+<a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+<a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+<a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+<hr>
+<a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+<div class="header">
+<h2>إدارة الألعاب</h2>
+<button class="add-btn" onclick="openGameModal()">إضافة لعبة</button>
+</div>
+
+<div class="search">
+<input id="searchInput" placeholder="بحث عن لعبة..." onkeyup="searchGame()">
+</div>
+
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>الأيقونة</th><th>اسم اللعبة</th><th>عدد اللاعبين</th><th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="gamesTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- Add/Edit Game Modal -->
+<div id="gameModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">إضافة لعبة</h2>
+    <form id="gameForm" class="modal-form">
+      <input type="hidden" id="gameId">
+      <div class="form-group"><label for="name">اسم اللعبة</label><input id="name" required></div>
+      <div class="form-group"><label for="icon">رمز الأيقونة (مثال: fa-solid fa-futbol)</label><input id="icon"></div>
+      <button type="submit">حفظ</button>
+    </form>
+  </div>
+</div>
+
+<script src="nav.js"></script>
+<script src="auth.js"></script>
+<script>
+let games = JSON.parse(localStorage.getItem("games")) || [];
+let players = JSON.parse(localStorage.getItem("players")) || [];
+
+// Remove duplicates (by name, case-insensitive) and persist
+function dedupeGames() {
+  const seen = new Map();
+  const unique = [];
+  games.forEach(g => {
+    const key = (g.name || '').trim().toLowerCase();
+    if (!key) return;
+    if (!seen.has(key)) {
+      seen.set(key, g);
+      unique.push(g);
+    }
+  });
+  if (unique.length !== games.length) {
+    games = unique;
+    saveGames();
+  }
+}
+
+dedupeGames();
+
+function saveGames(){localStorage.setItem("games",JSON.stringify(games));}
+
+function renderGames(filteredGames = games){
+    let table = document.getElementById("gamesTable");
+    
+    if (filteredGames.length === 0) {
+        table.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fa-solid fa-futbol"></i><h3>لا توجد ألعاب</h3><p>ابدأ بإضافة لعبة جديدة</p></td></tr>';
+        return;
+    }
+    
+    table.innerHTML = "";
+    filteredGames.forEach(g => {
+        const playersCount = players.filter(p => p.game === g.name).length;
+        table.innerHTML += `<tr>
+            <td><i class="${g.icon || 'fa-solid fa-question-circle'}"></i></td>
+            <td>${g.name}</td>
+            <td>${playersCount}</td>
+            <td>
+                <button class="edit" onclick="openGameModal('${g.id}')">تعديل</button>
+                <button class="delete" onclick="deleteGame('${g.id}')">حذف</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function openGameModal(id) {
+    const form = document.getElementById('gameForm');
+    form.reset();
+    if (id) {
+        const game = games.find(g => g.id === id);
+        if (game) {
+            document.getElementById('modalTitle').innerText = 'تعديل لعبة';
+            document.getElementById('gameId').value = game.id;
+            document.getElementById('name').value = game.name;
+            document.getElementById('icon').value = game.icon;
+        }
+    } else {
+        document.getElementById('modalTitle').innerText = 'إضافة لعبة';
+        document.getElementById('gameId').value = '';
+    }
+    document.getElementById('gameModal').style.display = 'flex';
+}
+
+function closeModal() { 
+    document.getElementById('gameModal').style.display = 'none'; 
+}
+
+document.getElementById('gameForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const id = document.getElementById('gameId').value;
+    const name = document.getElementById('name').value.trim();
+    const icon = document.getElementById('icon').value.trim();
+
+    if (!name) {
+      alert('يرجى إدخال اسم اللعبة');
+      return;
+    }
+
+    // Check for duplicate name (case-insensitive)
+    const existingIndex = games.findIndex(g => g.name.trim().toLowerCase() === name.toLowerCase());
+    const gameData = {
+        id: id || (existingIndex >= 0 ? games[existingIndex].id : 'game_' + Date.now()),
+        name,
+        icon: icon || 'fa-solid fa-futbol'
+    };
+
+    if (id) {
+        const index = games.findIndex(g => g.id === id);
+        games[index] = gameData;
+    } else if (existingIndex >= 0) {
+        // If name already exists, update that record instead of creating a duplicate
+        games[existingIndex] = {
+          ...games[existingIndex],
+          ...gameData
+        };
+    } else {
+        games.push(gameData);
+    }
+
+    saveGames();
+    renderGames();
+    closeModal();
+});
+
+function deleteGame(id){
+    if(confirm("هل تريد حذف هذه اللعبة؟")){
+        games = games.filter(g => g.id !== id);
+        saveGames();
+        renderGames();
+    }
+}
+
+function searchGame(){
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let filtered = games.filter(g => g.name.toLowerCase().includes(input));
+    renderGames(filtered);
+}
+
+// Init
+renderGames();
+</script>
+
+</body>
+</html>

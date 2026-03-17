@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>إدارة الاشتراكات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f0f4f8;}
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb; object-fit: cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;}
+.sidebar a{display:flex;align-items:center;color:white;text-decoration:none;padding:12px;margin-bottom:10px;border-radius:8px;transition:0.3s;}
+.sidebar a i{margin-left:8px;font-size:18px;}
+.sidebar a.active, .sidebar a:hover{background:#2563eb;color:white;transform:translateX(-5px);}
+.sidebar hr{border:0.5px solid #334155;margin:15px 0;}
+.main{margin-right:270px;padding:30px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.add-btn{background:#2563eb;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;box-shadow:0 3px 6px rgba(0,0,0,0.2);}
+.add-btn:hover{background:#1d4ed8;transform:translateY(-2px);}
+.search{margin-bottom:25px;}
+.search input{width:350px;padding:12px;border-radius:10px;border:1px solid #ccc;box-shadow:0 2px 5px rgba(0,0,0,0.1);transition:0.3s;}
+.search input:focus{border-color:#2563eb;outline:none;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+.table{background:white;padding:20px;border-radius:15px;box-shadow:0 10px 20px rgba(0,0,0,0.08);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:14px;text-align:right;border-bottom:1px solid #eee;transition:0.3s;vertical-align:middle;}
+th{background:#f8fafc;font-weight:600;}
+tr:hover{background:#f1f5f9;}
+.edit,.delete,.whatsapp-btn,.pdf-btn{border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;margin-left:5px;}
+.edit{background:#22c55e;color:white;}
+.edit:hover{background:#16a34a;}
+.delete{background:#ef4444;color:white;}
+.delete:hover{background:#dc2626;}
+.whatsapp-btn{background:#25D366;color:white;}
+.whatsapp-btn:hover{background:#128C7E;}
+.pdf-btn{background:#2563eb;color:white;}
+.pdf-btn:hover{background:#1d4ed8;}
+.status-active{color:#16a34a;font-weight:600;background:rgba(34,197,94,0.1);padding:4px 8px;border-radius:6px;}
+.status-expired{color:#ef4444;font-weight:600;background:rgba(239,68,68,0.1);padding:4px 8px;border-radius:6px;}
+.modal{position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;}
+.modal-content{background-color:#fefefe;margin:auto;padding:30px;border:1px solid #888;width:90%;max-width:500px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.3);text-align:center;}
+.close-btn{color:#aaa;float:left;font-size:28px;font-weight:bold;cursor:pointer;}
+.close-btn:hover,.close-btn:focus{color:black;text-decoration:none;cursor:pointer;}
+.modal-content h2{margin-bottom:20px;text-align:right;}
+.modal-form .form-group{margin-bottom:15px;text-align:right;}
+.modal-form label{display:block;margin-bottom:5px;font-weight:600;}
+.modal-form input,.modal-form select{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;}
+.modal-form button{width:100%;padding:12px;border:none;border-radius:8px;background-color:#2563eb;color:white;font-size:16px;cursor:pointer;margin-top:10px;}
+.modal-form button:hover{background-color:#1d4ed8;}
+#invoiceCanvasContainer{padding:20px;display:flex;justify-content:center;align-items:center;}
+.empty-state {text-align: center;padding: 40px;color: #64748b;}
+.empty-state i { font-size: 48px; opacity: 0.5; margin-bottom: 15px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg" alt="Academy Logo">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+<a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+<a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+<a href="staff.html"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+<a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+<a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+<a href="subscriptions.html" class="active"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+<a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+<a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+<a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+<hr>
+<a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<div class="main">
+<div class="header">
+<h2>إدارة الاشتراكات</h2>
+<button class="add-btn" onclick="openSubscriptionModal()">إضافة اشتراك</button>
+</div>
+
+<div class="search">
+<input id="searchInput" placeholder="بحث عن اشتراك..." onkeyup="searchSubscription()">
+</div>
+
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>كود اللاعب</th><th>اللاعب</th><th>اللعبة</th><th>عدد الحصص</th><th>قيمة الاشتراك</th><th>المبلغ المدفوع</th><th>المتبقي</th><th>تاريخ البداية</th><th>تاريخ الانتهاء</th><th>الحالة</th><th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="subscriptionsTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="subscriptionModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">إضافة اشتراك</h2>
+    <form id="subscriptionForm" class="modal-form">
+      <input type="hidden" id="subscriptionId">
+      <div class="form-group"><label for="player">اللاعب</label><select id="player" required></select></div>
+      <div class="form-group"><label for="game">اللعبة</label><select id="game" required></select></div>
+      <div class="form-group"><label for="sessions">عدد الحصص</label><input id="sessions" type="number" required></div>
+      <div class="form-group"><label for="subscriptionValue">قيمة الاشتراك</label><input id="subscriptionValue" type="number" required></div>
+      <div class="form-group"><label for="paidAmount">المبلغ المدفوع</label><input id="paidAmount" type="number" required></div>
+      <div class="form-group"><label for="startDate">تاريخ البداية</label><input id="startDate" type="date" required></div>
+      <div class="form-group"><label for="endDate">تاريخ الانتهاء</label><input id="endDate" type="date" required></div>
+      <button type="submit">حفظ</button>
+    </form>
+  </div>
+</div>
+
+<div id="invoiceModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h2>فاتورة الاشتراك</h2>
+    <canvas id="invoiceCanvas" width="400" height="500"></canvas>
+    <button class="whatsapp-btn" onclick="sendInvoiceWhatsApp()">إرسال على واتساب الإدارة</button>
+    <button class="pdf-btn" onclick="exportInvoicePDF()">تحميل PDF</button>
+  </div>
+</div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players")) || [];
+let subscriptions = JSON.parse(localStorage.getItem("subscriptions")) || [];
+const adminWhatsApp = '2010xxxxxxx'; // رقم واتساب الإدارة
+
+function fillSelects(){
+  let playerSelect = document.getElementById("player");
+  let gameSelect = document.getElementById("game");
+  if(players.length===0){ playerSelect.innerHTML='<option value="">لا يوجد لاعبين</option>'; } 
+  else { playerSelect.innerHTML='<option value="">اختر اللاعب</option>'; players.forEach(p=>playerSelect.innerHTML+=`<option value="${p.name}">${p.name}</option>`);}
+  let games = JSON.parse(localStorage.getItem("games")) || [];
+  if(games.length===0){ gameSelect.innerHTML='<option value="">لا توجد ألعاب</option>'; } 
+  else{ gameSelect.innerHTML='<option value="">اختر اللعبة</option>'; games.forEach(g=>gameSelect.innerHTML+=`<option value="${g.name}">${g.name}</option>`);}
+}
+
+function saveSubscriptions(){localStorage.setItem("subscriptions",JSON.stringify(subscriptions));}
+
+function renderSubscriptions(filteredSubs = subscriptions){
+  let table = document.getElementById("subscriptionsTable");
+  if(filteredSubs.length===0){table.innerHTML='<tr><td colspan="11" class="empty-state"><i class="fa-solid fa-clipboard-list"></i><h3>لا توجد اشتراكات</h3></td></tr>'; return;}
+  table.innerHTML="";
+  filteredSubs.forEach(s=>{
+    const remaining = s.subscriptionValue - s.paidAmount;
+    const status = (new Date(s.endDate)>=new Date())?"نشط":"منتهي";
+    const statusClass = (status==="نشط")?'status-active':'status-expired';
+    table.innerHTML+=`<tr>
+      <td>${s.playerCode || ''}</td>
+      <td>${s.player}</td>
+      <td>${s.game}</td>
+      <td>${s.sessions}</td>
+      <td>${s.subscriptionValue}</td>
+      <td>${s.paidAmount}</td>
+      <td>${remaining}</td>
+      <td>${s.startDate}</td>
+      <td>${s.endDate}</td>
+      <td><span class="${statusClass}">${status}</span></td>
+      <td>
+        <button class="edit" onclick="openSubscriptionModal('${s.id}')">تعديل</button>
+        <button class="delete" onclick="deleteSubscription('${s.id}')">حذف</button>
+        <button class="pdf-btn" title="عرض QR" onclick="showInvoice('${s.id}')"><i class="fa-solid fa-qrcode"></i></button>
+        <button class="whatsapp-btn" onclick="showInvoice('${s.id}')"><i class="fa-brands fa-whatsapp"></i></button>
+      </td>
+    </tr>`;
+  });
+}
+
+function openSubscriptionModal(id){
+  fillSelects();
+  const form = document.getElementById('subscriptionForm');
+  form.reset();
+  if(id){
+    const sub = subscriptions.find(s=>s.id===id);
+    if(sub){
+      document.getElementById('modalTitle').innerText='تعديل الاشتراك';
+      document.getElementById('subscriptionId').value=sub.id;
+      document.getElementById('player').value=sub.player;
+      document.getElementById('game').value=sub.game;
+      document.getElementById('sessions').value=sub.sessions;
+      document.getElementById('subscriptionValue').value=sub.subscriptionValue;
+      document.getElementById('paidAmount').value=sub.paidAmount;
+      document.getElementById('startDate').value=sub.startDate;
+      document.getElementById('endDate').value=sub.endDate;
+    }
+  } else { document.getElementById('modalTitle').innerText='إضافة اشتراك'; }
+  document.getElementById('subscriptionModal').style.display='flex';
+}
+
+document.getElementById('subscriptionForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const id = document.getElementById('subscriptionId').value;
+  const existingSub = subscriptions.find(s => s.id === id);
+  const newSub = {
+    id: id || 'sub_'+Date.now(),
+    player: document.getElementById('player').value,
+    playerCode: existingSub ? existingSub.playerCode : 'P'+Date.now().toString().slice(-5),
+    game: document.getElementById('game').value,
+    sessions: parseInt(document.getElementById('sessions').value),
+    subscriptionValue: parseFloat(document.getElementById('subscriptionValue').value),
+    paidAmount: parseFloat(document.getElementById('paidAmount').value),
+    startDate: document.getElementById('startDate').value,
+    endDate: document.getElementById('endDate').value
+  };
+  if(id){ subscriptions[subscriptions.findIndex(s=>s.id===id)]=newSub; } else{ subscriptions.push(newSub);}
+  saveSubscriptions(); 
+  
+  // إضافة الحركة المالية للسجل العام
+  if (newSub.paidAmount > 0) {
+    if (window.sharedFinance && typeof window.sharedFinance.addFinance === 'function') {
+      window.sharedFinance.addFinance(
+        'income',
+        newSub.paidAmount,
+        'اشتراكات',
+        newSub.player,
+        `اشتراك ${newSub.game}`,
+        newSub.startDate
+      );
+    } else {
+      let finances = JSON.parse(localStorage.getItem("finances")) || [];
+      finances.push({
+        id: 'fin_' + Date.now(),
+        type: 'income',
+        category: 'اشتراكات',
+        relatedTo: newSub.player,
+        amount: newSub.paidAmount,
+        date: newSub.startDate,
+        description: `اشتراك ${newSub.game}`
+      });
+      localStorage.setItem("finances", JSON.stringify(finances));
+    }
+  }
+  renderSubscriptions(); closeModal();
+  if(!id) currentInvoice=newSub, sendInvoiceWhatsApp();
+});
+
+function deleteSubscription(id){if(confirm("هل تريد حذف هذا الاشتراك؟")){subscriptions=subscriptions.filter(s=>s.id!==id);saveSubscriptions();renderSubscriptions();}}
+function searchSubscription(){const input=document.getElementById('searchInput').value.toLowerCase();renderSubscriptions(subscriptions.filter(s=>s.player.toLowerCase().includes(input)||s.game.toLowerCase().includes(input)));}
+
+function closeModal(){
+  document.getElementById('subscriptionModal').style.display='none';
+  document.getElementById('invoiceModal').style.display='none';
+  const tempQr = document.getElementById('tempQR');
+  if (tempQr) tempQr.remove();
+}
+
+let currentInvoice=null;
+function showInvoice(id){
+  currentInvoice = subscriptions.find(s => s.id === id);
+  if(!currentInvoice) return;
+  const canvas = document.getElementById('invoiceCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#000"; ctx.font="16px Cairo"; ctx.textAlign="right";
+  ctx.fillText("فاتورة اشتراك اللاعب",380,30);
+  ctx.fillText(`كود اللاعب: ${currentInvoice.playerCode}`,380,70);
+  ctx.fillText(`اللاعب: ${currentInvoice.player}`,380,100);
+  ctx.fillText(`اللعبة: ${currentInvoice.game}`,380,130);
+  ctx.fillText(`عدد الحصص: ${currentInvoice.sessions}`,380,160);
+  ctx.fillText(`قيمة الاشتراك: ${currentInvoice.subscriptionValue}`,380,190);
+  ctx.fillText(`المبلغ المدفوع: ${currentInvoice.paidAmount}`,380,220);
+  const remaining=currentInvoice.subscriptionValue-currentInvoice.paidAmount;
+  ctx.fillText(`المتبقي: ${remaining}`,380,250);
+  ctx.fillText(`تاريخ البداية: ${currentInvoice.startDate}`,380,280);
+  ctx.fillText(`تاريخ الانتهاء: ${currentInvoice.endDate}`,380,310);
+
+  // QR Code
+  const qrContainer=document.createElement("div");
+  qrContainer.id="tempQR"; qrContainer.style.position="absolute"; qrContainer.style.right="-9999px"; document.body.appendChild(qrContainer);
+  const qr=new QRCode(qrContainer,{text:currentInvoice.playerCode,width:100,height:100,correctLevel:QRCode.CorrectLevel.H});
+  const qrImg=qrContainer.querySelector('img');
+  qrImg.onload=()=>{ctx.drawImage(qrImg,20,50,100,100); document.body.removeChild(qrContainer);}
+  
+  document.getElementById('invoiceModal').style.display='flex';
+}
+
+function sendInvoiceWhatsApp(){
+  if(!currentInvoice) return;
+  const canvas=document.getElementById('invoiceCanvas');
+  const imgData=canvas.toDataURL('image/png');
+  const url=encodeURIComponent(imgData);
+  window.open(`https://wa.me/${adminWhatsApp}?text=${url}`,'_blank');
+}
+
+function exportInvoicePDF(){
+  if(!currentInvoice) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFont("Cairo"); doc.setFontSize(16); doc.text("فاتورة اشتراك اللاعب",180,20,{align:"center"});
+  doc.text(`كود اللاعب: ${currentInvoice.playerCode}`,180,40,{align:"center"});
+  doc.text(`اللاعب: ${currentInvoice.player}`,180,55,{align:"center"});
+  doc.text(`اللعبة: ${currentInvoice.game}`,180,70,{align:"center"});
+  doc.text(`عدد الحصص: ${currentInvoice.sessions}`,180,85,{align:"center"});
+  doc.text(`قيمة الاشتراك: ${currentInvoice.subscriptionValue}`,180,100,{align:"center"});
+  doc.text(`المبلغ المدفوع: ${currentInvoice.paidAmount}`,180,115,{align:"center"});
+  const remaining=currentInvoice.subscriptionValue-currentInvoice.paidAmount;
+  doc.text(`المتبقي: ${remaining}`,180,130,{align:"center"});
+  doc.text(`تاريخ البداية: ${currentInvoice.startDate}`,180,145,{align:"center"});
+  doc.text(`تاريخ الانتهاء: ${currentInvoice.endDate}`,180,160,{align:"center"});
+  
+  // QR Code inside PDF
+  const qrCanvas = document.createElement('canvas');
+  new QRCode(qrCanvas, { text: currentInvoice.playerCode, width: 100, height: 100, correctLevel: QRCode.CorrectLevel.H });
+  const qrImg = qrCanvas.querySelector('img');
+  qrImg.onload = () => {
+    doc.addImage(qrImg, 'PNG', 20, 40, 40, 40);
+    doc.save(`فاتورة_${currentInvoice.playerCode}.pdf`);
+  }
+}
+
+fillSelects();
+renderSubscriptions();
+</script>
+<script src="shared_finance.js"></script>
+</body>
+</html>

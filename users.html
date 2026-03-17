@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>إدارة المستخدمين</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f0f4f8;}
+
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb;}
+.sidebar a{display:flex;align-items:center;color:white;text-decoration:none;padding:12px;margin-bottom:10px;border-radius:8px;transition:0.3s;}
+.sidebar a:hover,.sidebar a.active{background:#2563eb;transform:translateX(-5px);}
+
+.main{margin-right:270px;padding:30px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+
+.add-btn{background:#2563eb;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:600;}
+
+.table{background:white;padding:20px;border-radius:15px;box-shadow:0 10px 20px rgba(0,0,0,0.08);}
+
+table{width:100%;border-collapse:collapse;}
+th,td{padding:14px;text-align:right;border-bottom:1px solid #eee;}
+th{background:#f8fafc;}
+
+.edit{background:#22c55e;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;}
+.delete{background:#ef4444;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;margin-right:5px;}
+
+.modal{position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;display:none;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;}
+.modal-content{background:white;padding:30px;border-radius:15px;width:90%;max-width:600px;max-height:90vh;overflow:auto;}
+
+.form-group{margin-bottom:12px;}
+label{font-weight:600;}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;}
+
+.permissions-box{
+  border:1px solid #ccc;
+  border-radius:8px;
+  padding:10px;
+  max-height:220px;
+  overflow-y:auto;
+  background:#fafafa;
+}
+.permissions-box strong{display:block;margin-top:8px;color:#2563eb;}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+
+<a href="indx.html">لوحة التحكم</a>
+<a href="players.html">اللاعبين</a>
+<a href="subscriptions.html">الاشتراكات</a>
+<a href="financ.html">الماليات</a>
+<a href="users.html" class="active">المستخدمين</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+<h2>إدارة المستخدمين</h2>
+<button class="add-btn" onclick="openUserModal()">إضافة مستخدم</button>
+</div>
+
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>الاسم</th>
+<th>البريد</th>
+<th>الدور</th>
+<th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="usersTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<!-- Modal -->
+<div id="userModal" class="modal">
+<div class="modal-content">
+
+<h2 id="modalTitle">إضافة مستخدم</h2>
+
+<form id="userForm">
+
+<input type="hidden" id="userId">
+
+<div class="form-group">
+<label>الاسم</label>
+<input id="name" required>
+</div>
+
+<div class="form-group">
+<label>البريد</label>
+<input id="email" type="email" required>
+</div>
+
+<div class="form-group">
+<label>كلمة المرور</label>
+<input id="password" type="password">
+</div>
+
+<div class="form-group">
+<label>الدور</label>
+<select id="role">
+<option>Admin</option>
+<option>موظف</option>
+<option>مدرب</option>
+</select>
+</div>
+
+<!-- صلاحيات الصفحات -->
+<div class="form-group">
+<label>صلاحيات الوصول للصفحات</label>
+<div class="permissions-box">
+<label><input type="checkbox" class="access" value="dashboard"> لوحة التحكم</label>
+<label><input type="checkbox" class="access" value="players"> اللاعبين</label>
+<label><input type="checkbox" class="access" value="subscriptions"> الاشتراكات</label>
+<label><input type="checkbox" class="access" value="finance"> الماليات</label>
+<label><input type="checkbox" class="access" value="users"> المستخدمين</label>
+</div>
+</div>
+
+<!-- صلاحيات العمليات -->
+<div class="form-group">
+<label>صلاحيات العمليات</label>
+<div class="permissions-box">
+
+<strong>اللاعبين</strong>
+<label><input type="checkbox" class="perm" value="players_view"> عرض</label>
+<label><input type="checkbox" class="perm" value="players_add"> إضافة</label>
+<label><input type="checkbox" class="perm" value="players_edit"> تعديل</label>
+<label><input type="checkbox" class="perm" value="players_delete"> حذف</label>
+
+<strong>الاشتراكات</strong>
+<label><input type="checkbox" class="perm" value="subs_view"> عرض</label>
+<label><input type="checkbox" class="perm" value="subs_add"> إضافة</label>
+<label><input type="checkbox" class="perm" value="subs_edit"> تعديل</label>
+<label><input type="checkbox" class="perm" value="subs_delete"> حذف</label>
+
+<strong>الماليات</strong>
+<label><input type="checkbox" class="perm" value="fin_view"> عرض</label>
+<label><input type="checkbox" class="perm" value="fin_add"> إضافة</label>
+<label><input type="checkbox" class="perm" value="fin_edit"> تعديل</label>
+<label><input type="checkbox" class="perm" value="fin_delete"> حذف</label>
+
+<strong>المستخدمين</strong>
+<label><input type="checkbox" class="perm" value="users_view"> عرض</label>
+<label><input type="checkbox" class="perm" value="users_add"> إضافة</label>
+<label><input type="checkbox" class="perm" value="users_edit"> تعديل</label>
+<label><input type="checkbox" class="perm" value="users_delete"> حذف</label>
+
+</div>
+</div>
+
+<button type="submit" class="add-btn">حفظ</button>
+
+</form>
+</div>
+</div>
+
+<script>
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+function saveUsers(){
+  localStorage.setItem("users",JSON.stringify(users));
+}
+
+function renderUsers(){
+  const table = document.getElementById("usersTable");
+  table.innerHTML="";
+
+  users.forEach(u=>{
+    table.innerHTML += `
+    <tr>
+      <td>${u.name}</td>
+      <td>${u.email}</td>
+      <td>${u.role}</td>
+      <td>
+        <button class="edit" onclick="openUserModal('${u.id}')">تعديل</button>
+        <button class="delete" onclick="deleteUser('${u.id}')">حذف</button>
+      </td>
+    </tr>`;
+  });
+}
+
+function openUserModal(id){
+  document.getElementById("userModal").style.display="flex";
+  document.getElementById("userForm").reset();
+
+  if(id){
+    const user = users.find(u=>u.id===id);
+
+    document.getElementById("userId").value=user.id;
+    document.getElementById("name").value=user.name;
+    document.getElementById("email").value=user.email;
+    document.getElementById("role").value=user.role;
+
+    document.querySelectorAll('.access').forEach(ch=>{
+      ch.checked = user.access?.includes(ch.value);
+    });
+
+    document.querySelectorAll('.perm').forEach(ch=>{
+      ch.checked = user.permissions?.includes(ch.value);
+    });
+
+  }else{
+    document.getElementById("userId").value="";
+    document.querySelectorAll('.access,.perm').forEach(ch=>ch.checked=false);
+  }
+}
+
+document.getElementById("userForm").addEventListener("submit",function(e){
+
+  e.preventDefault();
+
+  const id = document.getElementById("userId").value;
+
+  const access = [...document.querySelectorAll('.access:checked')]
+                 .map(c=>c.value);
+
+  const permissions = [...document.querySelectorAll('.perm:checked')]
+                      .map(c=>c.value);
+
+  const userData = {
+    id: id || 'user_'+Date.now(),
+    name: name.value,
+    email: email.value,
+    role: role.value,
+    password: password.value,
+    access,
+    permissions
+  };
+
+  if(id){
+    const i = users.findIndex(u=>u.id===id);
+    users[i] = userData;
+  }else{
+    users.push(userData);
+  }
+
+  saveUsers();
+  renderUsers();
+  document.getElementById("userModal").style.display="none";
+
+});
+
+function deleteUser(id){
+  if(confirm("حذف المستخدم؟")){
+    users = users.filter(u=>u.id!==id);
+    saveUsers();
+    renderUsers();
+  }
+}
+
+renderUsers();
+
+</script>
+<script src="auth.js"></script>
+
+</body>
+</html>

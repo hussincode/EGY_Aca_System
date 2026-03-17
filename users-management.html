@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المدربين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f0f4f8;color:#2f3640;line-height:1.6;}
+
+/* Sidebar */
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;box-shadow:-5px 0 20px rgba(0,0,0,0.1);}
+.sidebar .logo-details{text-align:center;margin-bottom:40px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb;object-fit:cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;font-weight:600;}
+.sidebar a{display:flex;align-items:center;color:#cbd5e1;text-decoration:none;padding:12px 15px;margin-bottom:8px;border-radius:10px;transition:all 0.3s;font-weight:600;}
+.sidebar a i{margin-left:12px;font-size:18px;width:20px;text-align:center;}
+.sidebar a.active,.sidebar a:hover{background:#2563eb;color:white;transform:translateX(-5px);box-shadow:0 5px 15px rgba(37,99,235,0.3);}
+.sidebar hr{border:0.5px solid #334155;margin:25px 0;}
+
+/* Main content */
+.main{margin-right:260px;padding:30px;}
+header{background-color:#1e272e;color:white;padding:20px;font-size:26px;font-weight:bold;text-align:center;margin-bottom:20px;border-radius:12px;}
+
+/* Table styles */
+.container { width:95%; margin:20px auto; }
+table { width:100%; border-collapse:collapse; background:white; box-shadow:0 6px 12px rgba(0,0,0,0.1); border-radius:8px; overflow:hidden; }
+th, td { padding:12px; text-align:center; border-bottom:1px solid #ddd; }
+th { background-color:#40739e; color:white; text-transform:uppercase; }
+tr:hover { background-color:#dcdde1; }
+.btn { padding:6px 12px; margin:2px; border:none; border-radius:6px; cursor:pointer; color:white; font-weight:bold; transition:0.3s; }
+.btn-edit { background-color:#e1b12c; }
+.btn-edit:hover { background-color:#fbc531; }
+.btn-delete { background-color:#e84118; }
+.btn-delete:hover { background-color:#c23616; }
+.btn-add { background-color:#44bd32; margin-bottom:15px; }
+.btn-add:hover { background-color:#4cd137; }
+.btn-whatsapp { background-color:#25D366; }
+.btn-whatsapp:hover { background-color:#128C7E; }
+.btn-pdf { background-color:#40739e; }
+.btn-pdf:hover { background-color:#2f3640; }
+input[type="text"], select, input[type="number"], input[type="file"], textarea { padding:8px; margin-bottom:12px; border-radius:6px; border:1px solid #ccc; width:100%; box-sizing: border-box; }
+.filter-section { margin-bottom:15px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
+/* Modal */
+.modal { display:none; position:fixed; z-index:100; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.6); }
+.modal-content { background-color:#fefefe; margin:5% auto; padding:25px; border-radius:12px; width:420px; position:relative; box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+.close { color:#aaa; position:absolute; top:12px; left:18px; font-size:28px; font-weight:bold; cursor:pointer; }
+.close:hover { color:#000; }
+.modal img { max-width:100px; border-radius:50%; margin-bottom:10px; }
+
+/* Responsive */
+@media(max-width:768px){.main{margin-right:0;}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo-details">
+    <img src="logo.jpg" alt="Academy Logo">
+    <h2>ايجى اسبورتنج كلوب</h2>
+  </div>
+
+  <a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+  <a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+  <a href="coaches.html"><i class="fa-solid fa-user-tie"></i> المدربين</a>
+  <a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+  <a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+  <a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+  <a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+  <a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+  <a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+  <hr>
+  <a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+
+<!-- Main -->
+<div class="main">
+<header>لوحة المدربين</header>
+
+<div class="container">
+  <button class="btn btn-add" onclick="openModal()">إضافة مدرب</button>
+
+  <div class="filter-section">
+    <input type="text" id="searchName" placeholder="بحث بالاسم..." onkeyup="filterTable()">
+    <select id="filterSport" onchange="filterTable()">
+      <option value="">الكل</option>
+      <option value="كرة القدم">كرة القدم</option>
+      <option value="السباحة">السباحة</option>
+      <option value="التنس">التنس</option>
+      <option value="كرة السلة">كرة السلة</option>
+    </select>
+    <select id="filterSalary" onchange="filterTable()">
+      <option value="">الكل</option>
+      <option value="ثابت">ثابت</option>
+      <option value="بالساعة">بالساعة</option>
+      <option value="بالنسبة">بالنسبة</option>
+    </select>
+  </div>
+
+  <table id="coachesTable">
+    <thead>
+      <tr>
+        <th>الصورة</th>
+        <th>الاسم</th>
+        <th>البريد</th>
+        <th>رقم الهاتف</th>
+        <th>الرياضة</th>
+        <th>نظام القبض</th>
+        <th>المقدار</th>
+        <th>عدد الساعات/اللاعبين</th>
+        <th>المقبوض/المتبقي</th>
+        <th>الملاحظات</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- Modal -->
+<div id="coachModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h3 id="modalTitle">إضافة مدرب</h3>
+    <input type="file" id="coachImage" accept="image/*">
+    <input type="text" id="coachName" placeholder="الاسم">
+    <input type="text" id="coachEmail" placeholder="البريد">
+    <input type="text" id="coachPhone" placeholder="رقم الهاتف">
+    <select id="coachSport">
+      <option value="">اختر الرياضة</option>
+      <option value="كرة القدم">كرة القدم</option>
+      <option value="السباحة">السباحة</option>
+      <option value="التنس">التنس</option>
+      <option value="كرة السلة">كرة السلة</option>
+    </select>
+    <select id="coachSalary" onchange="toggleAmountInput()">
+      <option value="">نوع القبض</option>
+      <option value="ثابت">ثابت</option>
+      <option value="بالساعة">بالساعة</option>
+      <option value="بالنسبة">بالنسبة</option>
+    </select>
+    <input type="number" id="salaryAmount" placeholder="المبلغ/النسبة" style="display:none;">
+    <input type="number" id="workCount" placeholder="عدد الساعات أو عدد اللاعبين" style="display:none;">
+    <input type="number" id="paidAmount" placeholder="المبلغ المقبوض" style="display:none;">
+    <textarea id="coachNotes" placeholder="ملاحظات عن المدرب"></textarea>
+    <button class="btn btn-add" onclick="saveCoach()">حفظ</button>
+  </div>
+</div>
+
+<script>
+// نفس السكريبت اللي عندك للمدربين
+let coaches = JSON.parse(localStorage.getItem('coaches')) || [];
+let editIndex = null;
+
+// Toggle salary input
+function toggleAmountInput() {
+  const salaryType = document.getElementById('coachSalary').value;
+  const amountInput = document.getElementById('salaryAmount');
+  const workInput = document.getElementById('workCount');
+  const paidInput = document.getElementById('paidAmount');
+  if(salaryType){
+    amountInput.style.display='block';
+    workInput.style.display='block';
+    paidInput.style.display='block';
+    if(salaryType==='بالنسبة') amountInput.placeholder='أدخل النسبة (%)';
+    else if(salaryType==='ثابت') amountInput.placeholder='أدخل الراتب الثابت';
+    else amountInput.placeholder='أدخل سعر الساعة';
+  } else {
+    amountInput.style.display='none';
+    workInput.style.display='none';
+    paidInput.style.display='none';
+  }
+}
+
+// Load, edit, delete, filter functions
+function loadCoaches() { /* ... الكود نفسه ... */ }
+function openModal() { /* ... */ }
+function closeModal(){ document.getElementById('coachModal').style.display='none'; }
+function saveCoach(){ /* ... */ }
+function editCoach(index){ /* ... */ }
+function deleteCoach(index){ /* ... */ }
+function filterTable(){ /* ... */ }
+
+// Initialize
+loadCoaches();
+</script>
+<script src="auth.js"></script>
+</body>
+</html>

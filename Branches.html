@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>إدارة الفروع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f0f4f8;}
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb; object-fit: cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;}
+.sidebar a{display:flex;align-items:center;color:white;text-decoration:none;padding:12px;margin-bottom:10px;border-radius:8px;transition:0.3s;}
+.sidebar a i{margin-left:8px;font-size:18px;}
+.sidebar a.active, .sidebar a:hover{background:#2563eb;color:white;transform:translateX(-5px);}
+.sidebar hr{border:0.5px solid #334155;margin:15px 0;}
+.main{margin-right:270px;padding:30px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:15px;}
+.add-btn{background:#2563eb;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;box-shadow:0 3px 6px rgba(0,0,0,0.2);}
+.add-btn:hover{background:#1d4ed8;transform:translateY(-2px);}
+.search{margin-bottom:25px;}
+.search input{width:100%;max-width:400px;padding:12px;border-radius:10px;border:1px solid #ccc;box-shadow:0 2px 5px rgba(0,0,0,0.1);transition:0.3s;}
+.search input:focus{border-color:#2563eb;outline:none;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+.table{background:white;padding:20px;border-radius:15px;box-shadow:0 10px 20px rgba(0,0,0,0.08);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:14px;text-align:right;border-bottom:1px solid #eee;transition:0.3s;vertical-align:middle;}
+th{background:#f8fafc;font-weight:600;}
+tr:hover{background:#e2e8f0;}
+.edit,.delete{border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;transition:0.3s;margin-left:5px;}
+.edit{background:#22c55e;color:white;}
+.edit:hover{background:#16a34a;}
+.delete{background:#ef4444;color:white;}
+.delete:hover{background:#dc2626;}
+/* Modal Styles */
+.modal{position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;transition:opacity 0.3s;}
+.modal.show{display:flex;opacity:1;}
+.modal-content{background-color:#fefefe;margin:auto;padding:30px;border:1px solid #888;width:90%;max-width:500px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.3);transform:translateY(-50px);transition:transform 0.3s;}
+.modal.show .modal-content{transform:translateY(0);}
+.close-btn{color:#aaa;float:left;font-size:28px;font-weight:bold;cursor:pointer;}
+.close-btn:hover,.close-btn:focus{color:black;text-decoration:none;cursor:pointer;}
+.modal-content h2{margin-bottom:20px;}
+.modal-form .form-group{margin-bottom:15px;}
+.modal-form label{display:block;margin-bottom:5px;font-weight:600;}
+.modal-form input{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;}
+.modal-form button{width:100%;padding:12px;border:none;border-radius:8px;background-color:#2563eb;color:white;font-size:16px;cursor:pointer;margin-top:10px;transition:0.3s;}
+.modal-form button:hover{background-color:#1d4ed8;}
+.notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: #4CAF50; color: white; padding: 15px 25px; border-radius: 8px; z-index: 1001; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-size:16px;}
+.notification.error { background-color: #f44336; }
+@media (max-width:768px){
+  .main{margin-right:0;padding:20px;}
+  .search input{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg" alt="Academy Logo">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+<a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+<a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+<a href="staff.html"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+<a href="branches.html" class="active"><i class="fa-solid fa-building"></i> الفروع</a>
+<a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+<a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+<a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+<a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+<a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+<hr>
+<a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+<div class="header">
+<h2>إدارة الفروع</h2>
+<button class="add-btn" onclick="openBranchModal()">إضافة فرع</button>
+</div>
+
+<div class="search">
+<input id="searchInput" placeholder="بحث عن فرع..." onkeyup="searchBranch()">
+</div>
+
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>اسم الفرع</th><th>مدير الفرع</th><th>الموقع</th><th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="branchesTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- Add/Edit Branch Modal -->
+<div id="branchModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">إضافة فرع</h2>
+    <form id="branchForm" class="modal-form">
+      <input type="hidden" id="branchId">
+      <div class="form-group"><label for="name">اسم الفرع</label><input id="name" required></div>
+      <div class="form-group"><label for="manager">مدير الفرع</label><input id="manager"></div>
+      <div class="form-group"><label for="location">الموقع</label><input id="location"></div>
+      <button type="submit">حفظ</button>
+    </form>
+  </div>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+let branches = JSON.parse(localStorage.getItem("branches")) || [];
+
+function saveBranches(){localStorage.setItem("branches",JSON.stringify(branches));}
+
+function renderBranches(){
+    let table = document.getElementById("branchesTable");
+    table.innerHTML = "";
+    branches.forEach(b => {
+        table.innerHTML += `<tr>
+            <td>${b.name}</td>
+            <td>${b.manager || '-'}</td>
+            <td>${b.location || '-'}</td>
+            <td>
+                <button class="edit" onclick="openBranchModal('${b.id}')">تعديل</button>
+                <button class="delete" onclick="deleteBranch('${b.id}')">حذف</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function openBranchModal(id) {
+    const form = document.getElementById('branchForm');
+    form.reset();
+    if (id) {
+        const branch = branches.find(b => b.id === id);
+        if (branch) {
+            document.getElementById('modalTitle').innerText = 'تعديل فرع';
+            document.getElementById('branchId').value = branch.id;
+            document.getElementById('name').value = branch.name;
+            document.getElementById('manager').value = branch.manager;
+            document.getElementById('location').value = branch.location;
+        }
+    } else {
+        document.getElementById('modalTitle').innerText = 'إضافة فرع';
+        document.getElementById('branchId').value = '';
+    }
+    document.getElementById('branchModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('branchModal').classList.remove('show'); }
+
+document.getElementById('branchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const id = document.getElementById('branchId').value;
+    const branchData = {
+        id: id || 'branch_' + Date.now(),
+        name: document.getElementById('name').value,
+        manager: document.getElementById('manager').value,
+        location: document.getElementById('location').value,
+    };
+
+    if (id) {
+        const index = branches.findIndex(b => b.id === id);
+        branches[index] = branchData;
+        showNotification("تم تعديل الفرع بنجاح");
+    } else {
+        branches.push(branchData);
+        showNotification("تم إضافة الفرع بنجاح");
+    }
+    saveBranches();
+    renderBranches();
+    closeModal();
+});
+
+function deleteBranch(id){
+    if(confirm("هل تريد حذف هذا الفرع؟")){
+        branches = branches.filter(b => b.id !== id);
+        saveBranches();
+        renderBranches();
+        showNotification("تم حذف الفرع بنجاح");
+    }
+}
+
+function searchBranch(){
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let filtered = branches.filter(b => b.name.toLowerCase().includes(input) || (b.manager && b.manager.toLowerCase().includes(input)));
+    let table = document.getElementById("branchesTable");
+    table.innerHTML = "";
+    filtered.forEach(b => {
+        table.innerHTML += `<tr>
+            <td>${b.name}</td>
+            <td>${b.manager || '-'}</td>
+            <td>${b.location || '-'}</td>
+            <td>
+                <button class="edit" onclick="openBranchModal('${b.id}')">تعديل</button>
+                <button class="delete" onclick="deleteBranch('${b.id}')">حذف</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function showNotification(message, isError=false){
+    const notif = document.getElementById("notification");
+    notif.textContent = message;
+    notif.className = "notification";
+    if(isError) notif.classList.add("error");
+    notif.style.display = "block";
+    setTimeout(()=>{ notif.style.display="none"; },3000);
+}
+
+renderBranches();
+</script>
+<script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #2563eb, #3b82f6, #60a5fa);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+/* Login Card */
+.login-container {
+    background: white;
+    padding: 50px 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated background circles */
+.login-container::before, .login-container::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.1);
+    z-index: 0;
+}
+.login-container::before {
+    width: 200px; height: 200px;
+    top: -50px; left: -50px;
+}
+.login-container::after {
+    width: 300px; height: 300px;
+    bottom: -100px; right: -80px;
+}
+
+.login-container h2 {
+    margin-bottom: 35px;
+    color: #0f172a;
+    font-size: 28px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+}
+
+/* Input Group */
+.input-group {
+    margin-bottom: 20px;
+    text-align: right;
+    position: relative;
+}
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+}
+.input-group input {
+    width: 100%;
+    padding: 12px 40px 12px 12px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-sizing: border-box;
+    transition: all 0.3s;
+    font-size: 16px;
+}
+.input-group input:focus {
+    border-color: #2563eb;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+.input-group i {
+    position: absolute;
+    right: 12px;
+    top: 36px;
+    color: #9ca3af;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+/* Login Button */
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 10px;
+}
+.login-btn:hover {
+    background: linear-gradient(90deg, #1d4ed8, #2563eb);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+/* Responsive */
+@media(max-width:480px){
+.login-container {padding: 40px 20px;}
+.login-container h2 {font-size: 24px;}
+.input-group input {font-size: 14px;}
+.login-btn {font-size: 16px;padding:12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2>تسجيل الدخول</h2>
+    <form id="loginForm">
+        <div class="input-group">
+            <label for="username">اسم المستخدم</label>
+            <input type="text" id="username" required>
+            <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="input-group">
+            <label for="password">كلمة المرور</label>
+            <input type="password" id="password" required>
+            <i class="fa-solid fa-lock"></i>
+        </div>
+        <p id="errorMessage" style="color: #ef4444; font-weight: 600; height: 20px;"></p>
+        <button type="submit" class="login-btn">دخول</button>
+    </form>
+</div>
+
+<script>
+    // Ensure default admin user always exists (so login works even after users list is modified)
+    (function initializeAdmin() {
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        const hasAdmin = users.some(u => (u.name||'').toLowerCase() === 'admin' || (u.email||'').toLowerCase() === 'admin@academy.com');
+        if (!hasAdmin) {
+            const defaultAdmin = {
+                id: 'user_admin_default',
+                name: 'admin',
+                email: 'admin@academy.com',
+                password: 'admin', // In a real app, this should be hashed
+                role: 'Admin',
+                permissions: {} // Default admin has all permissions implicitly
+            };
+            users.push(defaultAdmin);
+            localStorage.setItem('users', JSON.stringify(users));
+            console.log('Default admin user created/ensured. Username: admin, Password: admin');
+        }
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const errorMessage = document.getElementById('errorMessage');
+
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        
+        const usernameLower = username.trim().toLowerCase();
+        const foundUser = users.find(user => {
+            const userName = (user.name || '').trim().toLowerCase();
+            const userEmail = (user.email || '').trim().toLowerCase();
+            const passwordMatch = user.password === password;
+            return passwordMatch && (userName === usernameLower || userEmail === usernameLower);
+        });
+
+        if (foundUser) {
+            localStorage.setItem('loggedInUser', JSON.stringify(foundUser));
+            window.location.href = 'indx.html';
+        } else {
+            errorMessage.innerText = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+        }
+    });
+
+    // If user is already logged in, redirect to dashboard
+    if (localStorage.getItem('loggedInUser')) {
+        window.location.href = 'indx.html';
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النظام المالي للأكاديمية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===== Reset & Base ===== */
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+body{background:#f4f6f9;color:#2f3640;line-height:1.6;}
+/* ===== Sidebar ===== */
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;overflow:auto;}
+.sidebar .logo-details{text-align:center;margin-bottom:30px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb;object-fit:cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;}
+.sidebar a{display:flex;align-items:center;color:white;text-decoration:none;padding:12px;margin-bottom:10px;border-radius:8px;transition:0.3s;}
+.sidebar a i{margin-left:8px;font-size:18px;}
+.sidebar a.active, .sidebar a:hover{background:#2563eb;color:white;transform:translateX(-5px);}
+.sidebar hr{border:0.5px solid #334155;margin:15px 0;}
+/* ===== Main ===== */
+.main{margin-right:270px;padding:30px;}
+header{background:linear-gradient(90deg,#40739e,#00a8ff);color:white;padding:20px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:1px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+.container{max-width:1200px;margin:20px auto;padding:0 15px;}
+.summary{display:flex;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px;gap:15px;}
+.summary div{flex:1 1 30%;background:white;padding:20px;border-radius:10px;box-shadow:0 6px 15px rgba(0,0,0,0.05);text-align:center;font-weight:bold;font-size:16px;transition:0.3s;}
+.summary div:hover{transform:translateY(-3px);}
+.btn{padding:10px 18px;margin:2px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;color:white;font-size:14px;transition:0.3s;}
+.btn-add{background:#44bd32;}
+.btn-add:hover{background:#4cd137;}
+.btn-edit{background:#e1b12c;}
+.btn-edit:hover{background:#fbc531;}
+.btn-delete{background:#e84118;}
+.btn-delete:hover{background:#c23616;}
+.btn-pdf{background:#40739e;}
+.btn-pdf:hover{background:#2f3640;}
+.filter-section{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-bottom:15px;}
+input, select, textarea{padding:10px;border-radius:8px;border:1px solid #ccc;font-size:14px;transition:0.2s;}
+input:focus, select:focus, textarea:focus{outline:none;border-color:#40739e;box-shadow:0 0 8px rgba(64,115,158,0.2);}
+table{width:100%;border-collapse:collapse;background:white;border-radius:10px;overflow:hidden;box-shadow:0 6px 15px rgba(0,0,0,0.05);}
+th, td{padding:14px;text-align:center;font-size:14px;border-bottom:1px solid #f1f2f6;}
+th{background:#40739e;color:white;text-transform:uppercase;letter-spacing:0.5px;}
+tr.income{background:#e8f8f5;}
+tr.expense{background:#fdecea;}
+tr:hover{background:#f1f2f6;transition:0.2s;}
+.modal{display:none;position:fixed;z-index:100;top:0;left:0;width:100%;height:100%;background: rgba(0,0,0,0.5);backdrop-filter: blur(2px);}
+.modal-content{background:white;margin:5% auto;padding:25px 30px;border-radius:12px;max-width:500px;position:relative;box-shadow:0 10px 25px rgba(0,0,0,0.2);animation:slideIn 0.3s ease-out;}
+@keyframes slideIn{from{ transform:translateY(-50px); opacity:0;}to{ transform:translateY(0); opacity:1;}}
+.close{position:absolute;top:15px;left:20px;font-size:28px;font-weight:bold;color:#aaa;cursor:pointer;transition:0.3s;}
+.close:hover{ color:#000; }
+.notification{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#4CAF50;color:white;padding:12px 20px;border-radius:8px;z-index:1001;display:none;box-shadow:0 4px 10px rgba(0,0,0,0.2);font-size:16px;}
+.notification.error{background:#f44336;}
+@media(max-width:768px){.summary div{flex:1 1 100%;}.filter-section{flex-direction:column;}.main{margin-right:0;padding:15px;}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+<div class="logo-details">
+  <img src="logo.jpg" alt="Academy Logo">
+  <h2>ايجى اسبورتنج كلوب</h2>
+</div>
+<a href="indx.html"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+<a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+<a href="coaches.html"><i class="fa-solid fa-user-tie"></i> المدربين</a>
+<a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+<a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+<a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+<a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+<a href="financ.html" class="active"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+<a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+<hr>
+<a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+<header>النظام المالي للأكاديمية</header>
+
+<div class="container">
+
+  <div class="summary">
+    <div>إجمالي الدخل: <span id="totalIncome">0</span></div>
+    <div>إجمالي المصروفات: <span id="totalExpenses">0</span></div>
+    <div>الرصيد الحالي: <span id="balance">0</span></div>
+  </div>
+
+  <button class="btn btn-add" onclick="openModal()">إضافة حركة مالية</button>
+
+  <div class="filter-section">
+    <input type="text" id="searchDescription" placeholder="بحث بالوصف..." onkeyup="filterTable()">
+    <select id="filterType" onchange="filterTable()">
+      <option value="">الكل</option>
+      <option value="income">دخل</option>
+      <option value="expense">مصروف</option>
+    </select>
+    <select id="filterCategory" onchange="filterTable()">
+      <option value="">الكل</option>
+      <option value="رواتب">رواتب</option>
+      <option value="اشتراكات">اشتراكات</option>
+      <option value="مصاريف أخرى">مصاريف أخرى</option>
+    </select>
+  </div>
+
+  <table id="financeTable">
+    <thead>
+      <tr>
+        <th>التاريخ</th>
+        <th>النوع</th>
+        <th>الفئة</th>
+        <th>الاسم/الجهة</th>
+        <th>المبلغ</th>
+        <th>الملاحظات</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- Modal -->
+<div id="financeModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h3 id="modalTitle">إضافة حركة مالية</h3>
+    <select id="financeType">
+      <option value="">اختر النوع</option>
+      <option value="income">دخل</option>
+      <option value="expense">مصروف</option>
+    </select>
+    <select id="financeCategory">
+      <option value="">اختر الفئة</option>
+      <option value="رواتب">رواتب</option>
+      <option value="اشتراكات">اشتراكات</option>
+      <option value="مصاريف أخرى">مصاريف أخرى</option>
+    </select>
+    <input type="text" id="financeName" placeholder="الاسم أو الجهة">
+    <input type="number" id="financeAmount" placeholder="المبلغ">
+    <input type="date" id="financeDate">
+    <textarea id="financeNotes" placeholder="ملاحظات"></textarea>
+    <button class="btn btn-add" onclick="saveFinance()">حفظ</button>
+  </div>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+// بيانات الماليات والاشتراكات
+let finances = JSON.parse(localStorage.getItem('finances')) || [];
+let subscriptions = JSON.parse(localStorage.getItem('subscriptions')) || [];
+let editIndex = null;
+
+// إضافة أي اشتراك مدفوع تلقائيًا كدخل
+function syncSubscriptionsToFinances() {
+  subscriptions.forEach(sub => {
+    if(sub.status==='paid' && !finances.some(f=>f.relatedTo===sub.playerName && f.amount==sub.amount && f.category==='اشتراكات')) {
+      finances.push({
+        type:'income',
+        category:'اشتراكات',
+        relatedTo: sub.playerName,
+        amount: Number(sub.amount),
+        date: sub.date || new Date().toISOString().split('T')[0],
+        description:'اشتراك لاعب'
+      });
+    }
+  });
+  localStorage.setItem('finances', JSON.stringify(finances));
+}
+
+// إشعارات
+function showNotification(msg,isError=false){
+  const notif = document.getElementById('notification');
+  notif.textContent=msg;
+  notif.className='notification';
+  if(isError) notif.classList.add('error');
+  notif.style.display='block';
+  setTimeout(()=>{notif.style.display='none';},3000);
+}
+
+// تحديث الملخص المالي
+function updateSummary(){
+  const income = finances.filter(f=>f.type==='income').reduce((a,b)=>a+b.amount,0);
+  const expense = finances.filter(f=>f.type==='expense').reduce((a,b)=>a+b.amount,0);
+  document.getElementById('totalIncome').innerText=income;
+  document.getElementById('totalExpenses').innerText=expense;
+  document.getElementById('balance').innerText=income-expense;
+}
+
+// تحميل الجدول المالي
+function loadFinances(){
+  syncSubscriptionsToFinances(); // دمج الاشتراكات
+  const tbody=document.querySelector('#financeTable tbody');
+  tbody.innerHTML='';
+  finances.forEach((f,index)=>{
+    const row=document.createElement('tr');
+    row.className=f.type;
+    row.innerHTML=`
+      <td>${f.date}</td>
+      <td>${f.type==='income'?'دخل':'مصروف'}</td>
+      <td>${f.category}</td>
+      <td>${f.relatedTo||'-'}</td>
+      <td>${f.amount}</td>
+      <td>${f.description||'-'}</td>
+      <td>
+        <button class="btn btn-edit" onclick="editFinance(${index})">تعديل</button>
+        <button class="btn btn-delete" onclick="deleteFinance(${index})">حذف</button>
+        <button class="btn btn-pdf" onclick="exportPDF(${index})">PDF</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+  updateSummary();
+  filterTable();
+}
+
+function openModal(){
+  editIndex=null;
+  document.getElementById('financeModal').style.display='block';
+  document.getElementById('financeType').value='';
+  document.getElementById('financeCategory').value='';
+  document.getElementById('financeName').value='';
+  document.getElementById('financeAmount').value='';
+  document.getElementById('financeDate').value='';
+  document.getElementById('financeNotes').value='';
+}
+function closeModal(){document.getElementById('financeModal').style.display='none';}
+function saveFinance(){
+  const type=document.getElementById('financeType').value;
+  const category=document.getElementById('financeCategory').value;
+  const name=document.getElementById('financeName').value;
+  const amount=parseFloat(document.getElementById('financeAmount').value);
+  const date=document.getElementById('financeDate').value;
+  const description=document.getElementById('financeNotes').value;
+  if(!type||!category||!name||isNaN(amount)||!date){showNotification('يرجى تعبئة جميع الحقول المطلوبة',true); return;}
+  const finance={type,category,relatedTo:name,amount,date,description};
+  if(editIndex!==null){ finances[editIndex]=finance; showNotification('تم تعديل الحركة المالية'); editIndex=null; }
+  else{ finances.push(finance); showNotification('تم إضافة الحركة المالية'); }
+  localStorage.setItem('finances',JSON.stringify(finances));
+  loadFinances();
+  closeModal();
+}
+function editFinance(index){
+  editIndex=index;
+  const f=finances[index];
+  document.getElementById('financeModal').style.display='block';
+  document.getElementById('financeType').value=f.type;
+  document.getElementById('financeCategory').value=f.category;
+  document.getElementById('financeName').value=f.relatedTo;
+  document.getElementById('financeAmount').value=f.amount;
+  document.getElementById('financeDate').value=f.date;
+  document.getElementById('financeNotes').value=f.description;
+}
+function deleteFinance(index){
+  if(confirm('هل تريد حذف هذه الحركة المالية؟')){
+    finances.splice(index,1);
+    localStorage.setItem('finances',JSON.stringify(finances));
+    loadFinances();
+    showNotification('تم حذف الحركة المالية');
+  }
+}
+function filterTable(){
+  const desc=document.getElementById('searchDescription').value.toLowerCase();
+  const type=document.getElementById('filterType').value;
+  const category=document.getElementById('filterCategory').value;
+  document.querySelectorAll('#financeTable tbody tr').forEach(row=>{
+    const tds=row.querySelectorAll('td');
+    const matchesDesc=tds[5].innerText.toLowerCase().includes(desc);
+    const matchesType=!type||tds[1].innerText.toLowerCase()===(type==='income'?'دخل':'مصروف');
+    const matchesCat=!category||tds[2].innerText===category;
+    row.style.display=(matchesDesc&&matchesType&&matchesCat)?'':'none';
+  });
+}
+function exportPDF(index){
+  const { jsPDF } = window.jspdf;
+  const f=finances[index];
+  const doc=new jsPDF();
+  doc.setFontSize(16);
+  doc.text('النظام المالي للأكاديمية',105,15,null,null,'center');
+  doc.setFontSize(12);
+  doc.text(`التاريخ: ${f.date}`,20,30);
+  doc.text(`النوع: ${f.type==='income'?'دخل':'مصروف'}`,20,40);
+  doc.text(`الفئة: ${f.category}`,20,50);
+  doc.text(`الاسم/الجهة: ${f.relatedTo}`,20,60);
+  doc.text(`المبلغ: ${f.amount}`,20,70);
+  doc.text(`الملاحظات: ${f.description||'-'}`,20,80);
+  doc.save(`finance_${f.date}.pdf`);
+}
+
+loadFinances();
+</script>
+<script src="auth.js"></script>
+</body>
+</html>
+

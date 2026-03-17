@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#f0f4f8;color:#2f3640;line-height:1.6;}
+
+/* Sidebar */
+.sidebar{width:260px;height:100vh;background:#0f172a;color:white;position:fixed;right:0;top:0;padding:20px;box-shadow:-5px 0 20px rgba(0,0,0,0.1);}
+.sidebar .logo-details{text-align:center;margin-bottom:40px;}
+.sidebar .logo-details img{width:80px;height:80px;border-radius:50%;margin-bottom:10px;border:3px solid #2563eb;object-fit:cover;}
+.sidebar .logo-details h2{font-size:20px;margin:0;font-weight:600;}
+.sidebar a{display:flex;align-items:center;color:#cbd5e1;text-decoration:none;padding:12px 15px;margin-bottom:8px;border-radius:10px;transition:all 0.3s;font-weight:600;}
+.sidebar a i{margin-left:12px;font-size:18px;width:20px;text-align:center;}
+.sidebar a.active,.sidebar a:hover{background:#2563eb;color:white;transform:translateX(-5px);box-shadow:0 5px 15px rgba(37,99,235,0.3);}
+.sidebar hr{border:0.5px solid #334155;margin:25px 0;}
+
+/* Main */
+.main{margin-right:260px;padding:30px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;}
+.header h2{font-size:28px;color:#0f172a;font-weight:700;}
+.top-actions{display:flex;align-items:center;gap:25px;}
+.user-menu{position:relative;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.user-menu img{width:40px;height:40px;border-radius:50%;}
+.user-menu .dropdown{display:none;position:absolute;top:50px;left:0;background:white;border-radius:10px;box-shadow:0 5px 20px rgba(0,0,0,0.1);width:160px;z-index:100;overflow:hidden;}
+.user-menu:hover .dropdown{display:block;}
+.user-menu .dropdown a{display:block;padding:10px 15px;color:#333;text-decoration:none;}
+.user-menu .dropdown a:hover{background:#f1f5f9;}
+.user-menu .dropdown a i{margin-left:8px;}
+.notification-bell{position:relative;cursor:pointer;}
+.notification-bell>i{font-size:22px;color:#334155;}
+.notification-count{position:absolute;top:-5px;right:-8px;background:#ef4444;color:white;width:18px;height:18px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:12px;font-weight:bold;border:2px solid white;display:none;}
+.notification-dropdown{display:none;position:absolute;top:50px;left:-260px;background:white;border-radius:10px;box-shadow:0 5px 20px rgba(0,0,0,0.1);width:300px;z-index:100;overflow:hidden;}
+.notification-bell:hover .notification-dropdown{display:block;}
+.notification-dropdown h4{padding:15px;margin:0;border-bottom:1px solid #f1f5f9;font-size:16px;}
+.notification-dropdown ul{list-style:none;padding:0;margin:0;max-height:300px;overflow-y:auto;}
+.notification-dropdown ul li a{display:block;padding:12px 15px;color:#334155;text-decoration:none;border-bottom:1px solid #f1f5f9;transition:background 0.3s;}
+.notification-dropdown ul li a:hover{background:#f8fafc;}
+.notification-dropdown ul li:last-child a{border-bottom:none;}
+.notification-dropdown ul li a .sub-text{font-size:12px;color:#94a3b8;display:block;margin-top:2px;}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:25px;margin-bottom:30px;opacity:0;animation:fadeIn 0.5s ease-in-out forwards;}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 8px 25px rgba(0,0,0,.07);cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;}
+.card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,.1);}
+.card .card-header{display:flex;justify-content:space-between;align-items:center;}
+.card h3{font-weight:600;color:#64748b;margin-bottom:5px;font-size:16px;}
+.card i{font-size:24px;color:white;padding:12px;border-radius:12px;}
+.card p{font-size:32px;font-weight:700;color:#0f172a;margin-top:15px;}
+.card.players i{background:linear-gradient(45deg,#2563eb,#60a5fa);}
+.card.subs i{background:linear-gradient(45deg,#8b5cf6,#c084fc);}
+.card.revenue i{background:linear-gradient(45deg,#22c55e,#4ade80);}
+.card.expenses i{background:linear-gradient(45deg,#ef4444,#f87171);}
+.card.balance i{background:linear-gradient(45deg,#f97316,#fb923c);}
+.card.users i{background:linear-gradient(45deg,#6366f1,#a5b4fc);}
+.card.settings i{background:linear-gradient(45deg,#64748b,#94a3b8);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* Main content */
+.main-content{display:grid;grid-template-columns:2fr 1fr;gap:25px;margin-top:30px;}
+.chart-container,.recent-activity{background:white;padding:25px;border-radius:15px;box-shadow:0 8px 25px rgba(0,0,0,.07);}
+.chart-container h3,.recent-activity h3{margin-bottom:20px;font-size:18px;color:#0f172a;}
+.recent-activity table{width:100%;border-collapse:collapse;}
+.recent-activity th,.recent-activity td{padding:12px 0;text-align:right;border-bottom:1px solid #f1f5f9;}
+.recent-activity th{font-size:14px;color:#64748b;}
+.recent-activity td{font-size:14px;font-weight:600;}
+.recent-activity .status{padding:4px 8px;border-radius:6px;font-size:12px;color:white;}
+.recent-activity .status.active{background:#22c55e;}
+.recent-activity .status.expired{background:#ef4444;}
+
+@media(max-width:1200px){.main-content{grid-template-columns:1fr;}}
+@media(max-width:768px){.main{margin-right:0;}.sidebar{transform:translateX(260px);z-index:1000;}.cards{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar-container">
+  <div class="logo-details">
+    <img src="logo.jpg" alt="Academy Logo">
+    <h2>ايجى اسبورتنج كلوب</h2>
+  </div>
+
+  <a href="indx.html" class="active"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+  <a href="players.html"><i class="fa-solid fa-users"></i> اللاعبين</a>
+  <a href="staff.html"><i class="fa-solid fa-user-tie"></i> المدربين والموظفين</a>
+  <a href="branches.html"><i class="fa-solid fa-building"></i> الفروع</a>
+  <a href="games.html"><i class="fa-solid fa-futbol"></i> الألعاب</a>
+  <a href="subscriptions.html"><i class="fa-solid fa-id-card"></i> الاشتراكات</a>
+  <a href="attendance.html"><i class="fa-solid fa-check"></i> الحضور</a>
+  <a href="financ.html"><i class="fa-solid fa-money-bill"></i> الإيرادات والمصروفات</a>
+  <a href="users.html"><i class="fa-solid fa-user-gear"></i> المستخدمين</a>
+  <hr>
+  <a href="settings.html"><i class="fa-solid fa-gear"></i> إعدادات النظام</a>
+  <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+<div class="header">
+<h2>لوحة التحكم</h2>
+<div class="top-actions">
+<div class="notification-bell">
+<i class="fa-solid fa-bell"></i>
+<span class="notification-count">0</span>
+<div class="notification-dropdown">
+<h4>الإشعارات</h4>
+<ul id="notificationList"></ul>
+</div>
+</div>
+<div class="user-menu">
+<span id="welcome-user">مرحباً</span>
+<img src="logo.jpg" alt="User">
+<div class="dropdown">
+<a href="settings.html"><i class="fa-solid fa-gear"></i> الإعدادات</a>
+<a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Cards -->
+<div class="cards">
+<div class="card players" onclick="location.href='players.html'">
+<div class="card-header"><h3>إجمالي اللاعبين</h3><i class="fa-solid fa-users"></i></div>
+<p id="playersCount">0</p>
+</div>
+<div class="card subs" onclick="location.href='subscriptions.html'">
+<div class="card-header"><h3>الاشتراكات النشطة</h3><i class="fa-solid fa-id-card"></i></div>
+<p id="activeSubs">0</p>
+</div>
+<div class="card revenue" onclick="location.href='financ.html'">
+<div class="card-header"><h3>إجمالي الإيرادات</h3><i class="fa-solid fa-arrow-up"></i></div>
+<p id="totalRevenue">0 ج</p>
+</div>
+<div class="card expenses" onclick="location.href='financ.html'">
+<div class="card-header"><h3>إجمالي المصروفات</h3><i class="fa-solid fa-arrow-down"></i></div>
+<p id="totalExpenses">0 ج</p>
+</div>
+<div class="card balance" onclick="location.href='financ.html'">
+<div class="card-header"><h3>الرصيد الصافي</h3><i class="fa-solid fa-balance-scale"></i></div>
+<p id="netBalance">0 ج</p>
+</div>
+<div class="card users" onclick="location.href='users.html'">
+<div class="card-header"><h3>إدارة المستخدمين</h3><i class="fa-solid fa-user-gear"></i></div>
+<p style="font-size:16px;margin-top:20px;color:#64748b;">إدارة الصلاحيات</p>
+</div>
+<div class="card settings" onclick="location.href='settings.html'">
+<div class="card-header"><h3>إعدادات النظام</h3><i class="fa-solid fa-gear"></i></div>
+<p style="font-size:16px;margin-top:20px;color:#64748b;">تكوين النظام</p>
+</div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+<div class="chart-container">
+<h3>الملخص المالي</h3>
+<canvas id="financeChart" style="height:300px;"></canvas>
+<h3 style="margin-top:30px;">توزيع اللاعبين حسب الرياضة</h3>
+<canvas id="playersChart" style="height:300px;"></canvas>
+<h3 style="margin-top:30px;">حالة الاشتراكات (منتهية/قريبة)</h3>
+<canvas id="subsChart" style="height:300px;"></canvas>
+</div>
+<div class="recent-activity">
+<h3>اشتراكات تنتهي قريباً</h3>
+<table id="recentSubscriptionsTable">
+<thead><tr><th>اللاعب</th><th>الحالة</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+let players, subscriptions, finances;
+
+function loadAllData() {
+    players = JSON.parse(localStorage.getItem("players")) || [];
+    subscriptions = JSON.parse(localStorage.getItem("subscriptions")) || [];
+    finances = JSON.parse(localStorage.getItem("finances")) || [];
+}
+
+// تحديث البيانات عند تغييرها من صفحة أخرى
+window.addEventListener('storage', () => {
+    loadAllData();
+    updateDashboard();
+});
+// دعم التحديث عند دخول حدث fincancesUpdated من shared_finance.js (نفس التاب)
+window.addEventListener('financesUpdated', () => {
+    loadAllData();
+    updateDashboard();
+});
+
+function updateDashboard(){
+    loadAllData();
+    const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser')) || {};
+    if(loggedInUser.name) document.getElementById('welcome-user').innerText = `مرحباً, ${loggedInUser.name}`;
+    document.getElementById("playersCount").innerText = players.length;
+
+    // اعتبار الاشتراك منتهي إذا انتهى التاريخ أو نفدت الحصص
+    const activeSubs = subscriptions.filter(s=>{
+        const endDateObj = new Date(s.endDate);
+        const expiredByDate = isNaN(endDateObj) ? true : endDateObj < new Date();
+        const expiredBySessions = (s.sessions || 0) <= 0;
+        return !(expiredByDate || expiredBySessions);
+    });
+    document.getElementById("activeSubs").innerText = activeSubs.length;
+
+    // حساب الأرقام من سجل الحسابات الموحد فقط
+    const totalRevenue = finances.filter(f => f.type === 'income').reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+    const totalExpenses = finances.filter(f => f.type === 'expense').reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+
+    document.getElementById("totalRevenue").innerText = totalRevenue.toLocaleString()+" ج";
+    document.getElementById("totalExpenses").innerText = totalExpenses.toLocaleString()+" ج";
+    document.getElementById("netBalance").innerText = (totalRevenue-totalExpenses).toLocaleString()+" ج";
+    renderFinanceChart(totalRevenue,totalExpenses);
+    renderPlayersChart();
+    renderSubsChart();
+    renderRecentSubscriptions();
+    checkSubscriptionNotifications();
+}
+
+
+function renderRecentSubscriptions(){
+    const recentSubsTable = document.getElementById("recentSubscriptionsTable").getElementsByTagName('tbody')[0];
+    recentSubsTable.innerHTML="";
+    const today=new Date();
+    const nextWeek=new Date(); nextWeek.setDate(today.getDate()+7);
+    const lowSessionThreshold = 3;
+
+    // عرض الاشتراكات التي ستنتهي خلال أسبوع أو انتهت بالفعل (بالتاريخ أو بنفاد الحصص)
+    // بالإضافة إلى الاشتراكات التي تبقى لها عدد جلسات قليل
+    const recent = subscriptions
+      .map(s => {
+          const endDateObj = new Date(s.endDate);
+          const expiredByDate = isNaN(endDateObj) ? true : endDateObj < today;
+          const sessionsRemaining = (s.sessions || 0);
+          const expiredBySessions = sessionsRemaining <= 0;
+          const lowSessions = sessionsRemaining > 0 && sessionsRemaining <= lowSessionThreshold;
+          const isExpired = expiredByDate || expiredBySessions;
+          return { ...s, endDateObj, isExpired, expiredBySessions, lowSessions, sessionsRemaining };
+      })
+      .filter(s => s.isExpired || (s.endDateObj >= today && s.endDateObj <= nextWeek) || s.lowSessions)
+      .sort((a,b) => a.endDateObj - b.endDateObj)
+      .slice(0, 10);
+
+    if(recent.length===0){
+        recentSubsTable.innerHTML='<tr><td colspan="2" style="text-align:center;padding:20px;color:#64748b;">لا توجد اشتراكات منتهية أو قريبة من الانتهاء</td></tr>';
+        return;
+    }
+
+    recent.forEach(sub=>{
+        const daysDiff = Math.ceil((sub.endDateObj - today)/(1000*60*60*24));
+        const statusText = sub.isExpired ? 'انتهى' : sub.lowSessions ? `باقي ${sub.sessionsRemaining} جلسات` : `باقي ${daysDiff} يوم`;
+        const statusBg = sub.isExpired ? '#fdecea' : '#d1fae5';
+        const statusColor = sub.isExpired ? '#b91c1c' : '#166534';
+        const reason = sub.expiredBySessions ? ' (نفدت الحصص)' : sub.lowSessions ? ' (باقي جلسات قليلة)' : '';
+
+        recentSubsTable.innerHTML += `
+            <tr>
+                <td>${sub.player} <br><span style="font-size:11px;color:#64748b">${sub.game}</span></td>
+                <td><span class="status ${sub.isExpired?'expired':'active'}" style="background:${statusBg};color:${statusColor};">${statusText}${reason}</span></td>
+            </tr>`;
+    });
+}
+
+function checkSubscriptionNotifications(){
+    const notificationList=document.getElementById('notificationList');
+    const notificationCountSpan=document.querySelector('.notification-count');
+    notificationList.innerHTML='';
+    const today=new Date();
+    const soonLimit=new Date(); soonLimit.setDate(today.getDate()+30);
+
+    const subsWithDates = subscriptions.map(sub=>{
+        const endDateObj = new Date(sub.endDate);
+        const expiredByDate = isNaN(endDateObj) ? true : endDateObj < today;
+        const expiredBySessions = (sub.sessions || 0) <= 0;
+        const isExpired = expiredByDate || expiredBySessions;
+        return { ...sub, endDateObj, isExpired, expiredBySessions };
+    });
+
+    const expiredSubs = subsWithDates.filter(sub => sub.isExpired);
+    const lowSessionThreshold = 3;
+    const expiringSubs = subsWithDates.filter(sub => {
+        const lowSessions = (sub.sessions || 0) > 0 && (sub.sessions || 0) <= lowSessionThreshold;
+        return !sub.isExpired && (( !isNaN(sub.endDateObj) && sub.endDateObj >= today && sub.endDateObj <= soonLimit) || lowSessions);
+    });
+    const allNotified = [...expiredSubs, ...expiringSubs];
+
+    if(allNotified.length>0){
+        notificationCountSpan.innerText=allNotified.length;notificationCountSpan.style.display='flex';
+        allNotified.forEach(sub=>{
+            const player=players.find(p=>p.name===sub.player);
+            const daysLeft = isNaN(sub.endDateObj) ? 0 : Math.ceil((sub.endDateObj - today)/(1000*60*60*24));
+            const lowSessions = (sub.sessions || 0) > 0 && (sub.sessions || 0) <= 3;
+            const daysText = sub.expiredBySessions ? 'انتهت (نفدت الحصص)' : lowSessions ? `تبقى ${sub.sessions} جلسات` : (isNaN(sub.endDateObj) ? 'انتهى' : (daysLeft===0?'اليوم':daysLeft===1?'غداً':`خلال ${daysLeft} أيام`));
+            const li=document.createElement('li');
+            const link=document.createElement('a');
+            link.href=player?`profile.html?id=${player.id}`:'#';
+            link.innerHTML=`<strong>${sub.player}</strong> <span class="sub-text">اشتراك (${sub.game}) ${daysText}</span>`;
+            li.appendChild(link);notificationList.appendChild(li);
+        });
+    } else {
+        notificationCountSpan.style.display='none';
+        notificationList.innerHTML='<li><a href="#" style="text-align:center;color:#94a3b8;">لا توجد إشعارات جديدة</a></li>';
+    }
+}
+
+function renderFinanceChart(revenue,expenses){
+    const ctx=document.getElementById('financeChart').getContext('2d');
+    new Chart(ctx,{type:'bar',data:{labels:['ملخص مالي'],datasets:[{label:'إجمالي الإيرادات',data:[revenue],backgroundColor:'#22c55e',borderRadius:5},{label:'إجمالي المصروفات',data:[expenses],backgroundColor:'#ef4444',borderRadius:5}]},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:false}},scales:{y:{ticks:{callback:function(value){return value.toLocaleString()+' ج';}}}}}});
+}
+
+function renderPlayersChart(){
+    const ctx=document.getElementById('playersChart').getContext('2d');
+    const gameCounts={};
+    players.forEach(p=>{if(p.game) gameCounts[p.game]=(gameCounts[p.game]||0)+1;});
+
+    if(window.playersChartInstance){
+        window.playersChartInstance.destroy();
+    }
+
+    window.playersChartInstance = new Chart(ctx,{type:'doughnut',data:{labels:Object.keys(gameCounts),datasets:[{data:Object.values(gameCounts),backgroundColor:['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#6366f1'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'right'}}}});
+}
+
+function renderSubsChart(){
+    const ctx=document.getElementById('subsChart').getContext('2d');
+    const today=new Date();
+    const soonLimit=new Date(); soonLimit.setDate(today.getDate()+30);
+
+    // Destroy previous chart instance to avoid overlaying multiple charts
+    if(window.subsChartInstance){
+        window.subsChartInstance.destroy();
+    }
+
+    const subsWithMeta = subscriptions.map(s=>{
+        const endDateObj = new Date(s.endDate);
+        const expiredByDate = isNaN(endDateObj)? true : endDateObj < today;
+        const sessionsRemaining = (s.sessions||0);
+        const expiredBySessions = sessionsRemaining <= 0;
+        const lowSessions = sessionsRemaining > 0 && sessionsRemaining <= 3;
+        const isExpired = expiredByDate || expiredBySessions;
+        const isSoon = !isExpired && (lowSessions || (!isNaN(endDateObj) && endDateObj <= soonLimit));
+        return { ...s, isExpired, isSoon };
+    });
+
+    const expiredCount = subsWithMeta.filter(s=>s.isExpired).length;
+    const soonCount = subsWithMeta.filter(s=>s.isSoon).length;
+    const activeCount = subscriptions.length - expiredCount - soonCount;
+
+    window.subsChartInstance = new Chart(ctx,{type:'bar',data:{labels:['منتهية','قريبة','نشطة'],datasets:[{label:'عدد الاشتراكات',data:[expiredCount,soonCount,activeCount],backgroundColor:['#ef4444','#f59e0b','#22c55e']}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+}
+
+updateDashboard();
+
+// تحديث تلقائي دوري (حتى لو لم يحدث storage event) ليظهر انتهاء الاشتراكات عند تغيير التاريخ
+setInterval(updateDashboard, 60 * 1000);
+</script>
+<script src="auth.js"></script>
+<script src="shared_finance.js"></script>
+</body>
+</html>
